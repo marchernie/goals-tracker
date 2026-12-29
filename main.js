@@ -1,1089 +1,1033 @@
-const { Plugin, MarkdownView, Modal, Notice } = require("obsidian");
+// ============================================================
+//  Strategic Session 2027 Workbook — Obsidian Plugin
+//  Рендерит все 21 страницу рабочей тетради из блоков ```swb-...```
+//  и сохраняет клики по процентам/чекбоксам прямо в исходный код.
+// ============================================================
+const { Plugin, TFile } = require('obsidian');
 
-const MONTH_NAMES = [
-	"Январь", "Февраль", "Март",
-	"Апрель", "Май", "Июнь",
-	"Июль", "Август", "Сентябрь",
-	"Октябрь", "Ноябрь", "Декабрь"
-];
+const SWB_MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const SWB_MONTHS_SHORT = ['Янв', 'Фев', 'Март', 'Апр', 'Май', 'Июнь', 'Июль', 'Авг', 'Сент', 'Окт', 'Ноябрь', 'Дек'];
 
-class GoalModal extends Modal {
-	constructor(app, existingGoal, onSave, onDelete = null) {
-		super(app);
-		this.isEdit = Boolean(existingGoal);
-		this.onSave = onSave;
-		this.onDelete = onDelete;
-
-		this.data = existingGoal
-			? {
-					title: existingGoal.title,
-					period: existingGoal.period || "Весь год",
-					type: existingGoal.type || "ведущая",
-					status: existingGoal.status || "активная",
-					equity: existingGoal.equity !== undefined ? existingGoal.equity : 100,
-					criteria: existingGoal.criteria || "",
-					subtasks: existingGoal.tasks.map((t) => ({
-						done: t.done,
-						text: t.text,
-						doneDate: t.doneDate || "",
-					})),
-					doneSummary: existingGoal.doneSummary || "",
-					analysis: existingGoal.analysis || "",
-			  }
-			: {
-					title: "",
-					period: "Весь год",
-					type: "ведущая",
-					status: "активная",
-					equity: 100,
-					criteria: "",
-					subtasks: [{ done: false, text: "", doneDate: "" }],
-					doneSummary: "",
-					analysis: "",
-			  };
-	}
-
-	onOpen() {
-		const { contentEl, modalEl } = this;
-		contentEl.empty();
-		modalEl.addClass("agt-modal-window");
-		contentEl.addClass("agt-modal-content");
-
-		contentEl.createEl("h2", {
-			cls: "agt-modal-heading",
-			text: this.isEdit ? "Редактировать цель" : "Новая цель",
-		});
-
-		const createField = (labelText) => {
-			const group = contentEl.createDiv({ cls: "agt-form-group" });
-			group.createEl("label", { cls: "agt-form-label", text: labelText });
-			return group;
-		};
-
-		const titleGroup = createField("Название цели");
-		const titleInput = titleGroup.createEl("input", {
-			type: "text",
-			cls: "agt-form-input",
-			value: this.data.title,
-			placeholder: "Например: Запустить собственный пет-проект",
-		});
-		titleInput.oninput = () => (this.data.title = titleInput.value);
-
-		const periodGroup = createField("Срок достижения");
-		const periodInput = periodGroup.createEl("input", {
-			type: "text",
-			cls: "agt-form-input",
-			value: this.data.period,
-			placeholder: "Например: Январь — Июнь 2027 (Q1–Q2)",
-		});
-		periodInput.oninput = () => (this.data.period = periodInput.value);
-
-		const metaGrid = contentEl.createDiv({ cls: "agt-form-grid-3" });
-
-		const typeGroup = metaGrid.createDiv({ cls: "agt-form-group" });
-		typeGroup.createEl("label", { cls: "agt-form-label", text: "Тип цели" });
-		const typeSelect = typeGroup.createEl("select", { cls: "agt-form-select" });
-		[
-			{ val: "ведущая", label: "Ведущая" },
-			{ val: "поддерживающая", label: "Поддерживающая" },
-		].forEach((opt) => {
-			const o = typeSelect.createEl("option", { value: opt.val, text: opt.label });
-			if (this.data.type === opt.val) o.selected = true;
-		});
-		typeSelect.onchange = () => (this.data.type = typeSelect.value);
-
-		const statusGroup = metaGrid.createDiv({ cls: "agt-form-group" });
-		statusGroup.createEl("label", { cls: "agt-form-label", text: "Статус" });
-		const statusSelect = statusGroup.createEl("select", { cls: "agt-form-select" });
-		[
-			{ val: "активная", label: "Активная" },
-			{ val: "выполнена", label: "Выполнена" },
-			{ val: "в архиве", label: "В архиве" },
-		].forEach((opt) => {
-			const o = statusSelect.createEl("option", { value: opt.val, text: opt.label });
-			if (this.data.status === opt.val) o.selected = true;
-		});
-		statusSelect.onchange = () => (this.data.status = statusSelect.value);
-
-		const equityGroup = metaGrid.createDiv({ cls: "agt-form-group" });
-		equityGroup.createEl("label", { cls: "agt-form-label", text: "Пакет акций" });
-		const equitySelect = equityGroup.createEl("select", { cls: "agt-form-select" });
-		[0, 25, 50, 75, 100].forEach((pct) => {
-			const o = equitySelect.createEl("option", {
-				value: String(pct),
-				text: `${pct}%`,
-			});
-			if (Number(this.data.equity) === pct) o.selected = true;
-		});
-		equitySelect.onchange = () => (this.data.equity = Number(equitySelect.value));
-
-		const criteriaGroup = createField("Критерии достижения");
-		const criteriaArea = criteriaGroup.createEl("textarea", {
-			cls: "agt-form-textarea",
-			placeholder: "Как поймёшь, что цель достигнута?",
-		});
-		criteriaArea.value = this.data.criteria;
-		criteriaArea.rows = 2;
-		criteriaArea.oninput = () => (this.data.criteria = criteriaArea.value);
-
-		const tasksSection = contentEl.createDiv({ cls: "agt-form-section" });
-		tasksSection.createEl("div", { cls: "agt-form-section-title", text: "Подзадачи" });
-		const listWrap = tasksSection.createDiv({ cls: "agt-modal-subtasks-list" });
-
-		const getCurrentYearMonth = () => {
-			const now = new Date();
-			return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-		};
-
-		const renderInputs = () => {
-			listWrap.empty();
-			this.data.subtasks.forEach((taskObj, idx) => {
-				const row = listWrap.createDiv({ cls: "agt-modal-subtask-row" });
-
-				const cb = row.createEl("input", {
-					type: "checkbox",
-					cls: "agt-modal-cb",
-				});
-				cb.checked = taskObj.done;
-				cb.onchange = () => {
-					this.data.subtasks[idx].done = cb.checked;
-					if (cb.checked && !this.data.subtasks[idx].doneDate) {
-						this.data.subtasks[idx].doneDate = getCurrentYearMonth();
-					} else if (!cb.checked) {
-						this.data.subtasks[idx].doneDate = "";
-					}
-				};
-
-				const input = row.createEl("input", {
-					type: "text",
-					cls: "agt-form-input",
-					value: taskObj.text,
-					placeholder: `Задача ${idx + 1}`,
-				});
-				input.oninput = () => (this.data.subtasks[idx].text = input.value);
-
-				const delBtn = row.createEl("button", {
-					text: "✕",
-					cls: "agt-modal-del-task-btn",
-					attr: { title: "Удалить задачу" },
-				});
-				delBtn.onclick = () => {
-					this.data.subtasks.splice(idx, 1);
-					renderInputs();
-				};
-			});
-		};
-		renderInputs();
-
-		const addTaskBtn = tasksSection.createEl("button", {
-			text: "+ Добавить задачу",
-			cls: "agt-modal-add-task-btn",
-		});
-		addTaskBtn.onclick = () => {
-			this.data.subtasks.push({ done: false, text: "", doneDate: "" });
-			renderInputs();
-		};
-
-		const summarySection = contentEl.createDiv({ cls: "agt-form-section" });
-		summarySection.createEl("div", {
-			cls: "agt-form-section-title",
-			text: "Итоги и анализ",
-		});
-
-		const doneGroup = summarySection.createDiv({ cls: "agt-form-group" });
-		doneGroup.createEl("label", { cls: "agt-form-label", text: "Что сделано за год" });
-		const doneArea = doneGroup.createEl("textarea", {
-			cls: "agt-form-textarea",
-			placeholder: "Краткий итог проделанной работы...",
-		});
-		doneArea.value = this.data.doneSummary;
-		doneArea.rows = 2;
-		doneArea.oninput = () => (this.data.doneSummary = doneArea.value);
-
-		const analysisGroup = summarySection.createDiv({ cls: "agt-form-group" });
-		analysisGroup.createEl("label", { cls: "agt-form-label", text: "Анализ" });
-		const analysisArea = analysisGroup.createEl("textarea", {
-			cls: "agt-form-textarea",
-			placeholder: "Выводы, что сработало, что улучшить...",
-		});
-		analysisArea.value = this.data.analysis;
-		analysisArea.rows = 2;
-		analysisArea.oninput = () => (this.data.analysis = analysisArea.value);
-
-		const footer = contentEl.createDiv({ cls: "agt-modal-footer" });
-
-		if (this.isEdit && this.onDelete) {
-			const deleteBtn = footer.createEl("button", {
-				text: "Удалить",
-				cls: "agt-btn-danger",
-			});
-			deleteBtn.onclick = () => {
-				this.onDelete();
-				this.close();
-			};
-		}
-
-		const rightGroup = footer.createDiv({ cls: "agt-modal-footer-right" });
-		const cancelBtn = rightGroup.createEl("button", {
-			text: "Отмена",
-			cls: "agt-btn-secondary",
-		});
-		cancelBtn.onclick = () => this.close();
-
-		const saveBtn = rightGroup.createEl("button", {
-			text: this.isEdit ? "Сохранить" : "Создать",
-			cls: "agt-btn-primary",
-		});
-		saveBtn.onclick = () => {
-			if (!this.data.title.trim()) {
-				new Notice("Введите название цели");
-				return;
-			}
-			this.onSave(this.data);
-			this.close();
-		};
-	}
-
-	onClose() {
-		this.contentEl.empty();
-	}
+function parseKv(source) {
+  const out = {};
+  for (const raw of String(source || '').split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('//')) continue;
+    const idx = line.indexOf(':');
+    if (idx < 0) continue;
+    const k = line.slice(0, idx).trim();
+    const v = line.slice(idx + 1).trim();
+    out[k] = v;
+  }
+  return out;
 }
 
-class DirectionModal extends Modal {
-	constructor(app, currentDirection, onSave) {
-		super(app);
-		this.direction = currentDirection || "";
-		this.onSave = onSave;
-	}
-
-	onOpen() {
-		const { contentEl, modalEl } = this;
-		contentEl.empty();
-		modalEl.addClass("agt-modal-window");
-		contentEl.addClass("agt-modal-content");
-
-		contentEl.createEl("h2", {
-			cls: "agt-modal-heading",
-			text: "Направление года",
-		});
-
-		const group = contentEl.createDiv({ cls: "agt-form-group" });
-		group.createEl("label", {
-			cls: "agt-form-label",
-			text: "Главный фокус и вектор развития",
-		});
-
-		const area = group.createEl("textarea", {
-			cls: "agt-form-textarea",
-			placeholder: "Опишите главный фокус и вектор развития на этот год...",
-		});
-		area.value = this.direction;
-		area.rows = 4;
-		area.oninput = () => {
-			this.direction = area.value;
-		};
-
-		const footer = contentEl.createDiv({ cls: "agt-modal-footer" });
-		const rightGroup = footer.createDiv({ cls: "agt-modal-footer-right" });
-
-		const cancelBtn = rightGroup.createEl("button", {
-			text: "Отмена",
-			cls: "agt-btn-secondary",
-		});
-		cancelBtn.onclick = () => this.close();
-
-		const saveBtn = rightGroup.createEl("button", {
-			text: "Сохранить",
-			cls: "agt-btn-primary",
-		});
-		saveBtn.onclick = () => {
-			this.onSave(this.direction.trim());
-			this.close();
-		};
-	}
-
-	onClose() {
-		this.contentEl.empty();
-	}
+function splitImageAndText(val) {
+  const s = String(val || '').trim();
+  const m = s.match(/^(!\[\[[^\]]+\]\]|!\[[^\]]*\]\([^)]+\))\s*(?:\|\s*)?(.*)$/);
+  if (m) return { img: m[1].trim(), text: (m[2] || '').trim() };
+  const parts = s.split('|');
+  if (parts.length > 1) return { img: parts[0].trim(), text: parts.slice(1).join('|').trim() };
+  return { img: '', text: s };
 }
 
-module.exports = class AnnualGoalsTrackerPlugin extends Plugin {
-	async onload() {
-		this.expandedGoals = new Set();
-		this.statusFilter = "все";
-		this.sortOrder = "default";
-		this.showMonthlySummary = false;
-
-		this.registerEvent(
-			this.app.workspace.on("active-leaf-change", () => this.refreshActiveView())
-		);
-		this.registerEvent(
-			this.app.workspace.on("layout-change", () => this.refreshActiveView())
-		);
-		this.registerEvent(
-			this.app.vault.on("modify", (file) => {
-				const activeFile = this.app.workspace.getActiveFile();
-				if (activeFile && activeFile.path === file.path) {
-					this.refreshActiveView();
-				}
-			})
-		);
-
-		this.app.workspace.onLayoutReady(() => this.refreshActiveView());
-	}
-
-	onunload() {
-		document.querySelectorAll(".agt-root").forEach((el) => el.remove());
-		document.querySelectorAll(".agt-hidden-preview").forEach((el) => {
-			el.classList.remove("agt-hidden-preview");
-		});
-	}
-
-	getCurrentYearMonth() {
-		const now = new Date();
-		return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-	}
-
-	async refreshActiveView() {
-		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-		if (!view || !view.file) return;
-
-		const previewContainer = view.contentEl.querySelector(".markdown-preview-view");
-		if (!previewContainer) return;
-
-		const previewSection = previewContainer.querySelector(".markdown-preview-section");
-		const cache = this.app.metadataCache.getFileCache(view.file);
-		const isTrackerNote = cache?.frontmatter?.["goals-tracker"] === true;
-
-		if (!isTrackerNote || view.getMode() !== "preview") {
-			const existing = previewContainer.querySelector(".agt-root");
-			if (existing) existing.remove();
-			if (previewSection) previewSection.classList.remove("agt-hidden-preview");
-			return;
-		}
-
-		if (previewSection) {
-			previewSection.classList.add("agt-hidden-preview");
-		}
-
-		let root = previewContainer.querySelector(".agt-root");
-		if (!root) {
-			root = document.createElement("div");
-			root.className = "agt-root";
-			previewContainer.appendChild(root);
-		}
-
-		const content = await this.app.vault.read(view.file);
-		const { frontmatterRaw, direction, goals } = this.parseGoals(content);
-		this.renderCards(root, goals, view.file, direction, frontmatterRaw);
-	}
-
-	parseGoals(content) {
-		const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-		const frontmatterRaw = fmMatch ? fmMatch[0].trim() : "---\ngoals-tracker: true\n---";
-		const body = fmMatch ? content.slice(fmMatch[0].length) : content;
-
-		const parts = body.split(/^## /m);
-		const introBlock = parts[0] || "";
-		const sections = parts.slice(1);
-
-		let direction = "";
-		const dirMatch = introBlock.match(/^-\s*direction:\s*(.*)$/m);
-		if (dirMatch) {
-			direction = dirMatch[1].trim();
-		}
-
-		const parsedGoals = sections.map((section) => {
-			const lines = section.split(/\r?\n/);
-			const title = lines[0].trim();
-
-			let period = "";
-			let criteria = "";
-			let type = "ведущая";
-			let status = "активная";
-			let equity = 100;
-			let doneSummary = "";
-			let analysis = "";
-			const tasks = [];
-
-			for (let i = 1; i < lines.length; i++) {
-				const line = lines[i].trim();
-
-				if (line.startsWith("- period:")) {
-					period = line.replace("- period:", "").trim();
-				} else if (line.startsWith("- criteria:")) {
-					criteria = line.replace("- criteria:", "").trim();
-				} else if (line.startsWith("- type:")) {
-					type = line.replace("- type:", "").trim().toLowerCase();
-				} else if (line.startsWith("- status:")) {
-					status = line.replace("- status:", "").trim().toLowerCase();
-				} else if (line.startsWith("- equity:")) {
-					const val = parseInt(line.replace("- equity:", "").trim(), 10);
-					equity = isNaN(val) ? 100 : val;
-				} else if (line.startsWith("- done:")) {
-					doneSummary = line.replace("- done:", "").trim();
-				} else if (line.startsWith("- analysis:")) {
-					analysis = line.replace("- analysis:", "").trim();
-				} else {
-					const taskMatch = line.match(/^-\s*\[([ xX])\]\s*(.*)$/);
-					if (taskMatch) {
-						const done = taskMatch[1].toLowerCase() === "x";
-						let rawText = taskMatch[2].trim();
-						let doneDate = "";
-						const dateMatch = rawText.match(/\(done:\s*(\d{4}-\d{2})\)$/);
-						if (dateMatch) {
-							doneDate = dateMatch[1];
-							rawText = rawText.replace(/\s*\(done:\s*\d{4}-\d{2}\)$/, "").trim();
-						}
-						tasks.push({
-							done,
-							text: rawText,
-							doneDate,
-						});
-					}
-				}
-			}
-
-			const completedCount = tasks.filter((t) => t.done).length;
-			const progress =
-				tasks.length > 0
-					? Math.round((completedCount / tasks.length) * 100)
-					: status === "выполнена"
-					? 100
-					: 0;
-
-			return {
-				title,
-				period,
-				type,
-				status,
-				equity,
-				criteria,
-				tasks,
-				completedCount,
-				progress,
-				doneSummary,
-				analysis,
-			};
-		});
-
-		return { frontmatterRaw, direction, goals: parsedGoals };
-	}
-
-	serializeGoalBlock(g) {
-		const validTasks = (g.subtasks || g.tasks || [])
-			.filter((t) => t.text.trim().length > 0)
-			.map((t) => {
-				const suffix = t.done && t.doneDate ? ` (done: ${t.doneDate})` : "";
-				return `- [${t.done ? "x" : " "}] ${t.text.trim()}${suffix}`;
-			})
-			.join("\n");
-
-		return [
-			`## ${g.title.trim()}`,
-			`- period: ${(g.period || "Весь год").trim()}`,
-			`- type: ${g.type || "ведущая"}`,
-			`- status: ${g.status || "активная"}`,
-			`- equity: ${g.equity !== undefined ? g.equity : 100}`,
-			`- criteria: ${(g.criteria || "").trim()}`,
-			``,
-			`### Подзадачи`,
-			validTasks,
-			``,
-			`### Итоги и анализ`,
-			`- done: ${(g.doneSummary || "").trim()}`,
-			`- analysis: ${(g.analysis || "").trim()}`,
-		].join("\n");
-	}
-
-	async saveAllGoalsToFile(file, frontmatterRaw, direction, goals) {
-		const dirClean = (direction || "").replace(/\r?\n/g, " ").trim();
-		const dirBlock = dirClean ? `\n- direction: ${dirClean}\n` : "\n";
-		const goalsText = goals.map((g) => this.serializeGoalBlock(g)).join("\n\n");
-		const updated = `${frontmatterRaw}${dirBlock}\n${goalsText}\n`;
-		await this.app.vault.modify(file, updated);
-	}
-
-	buildMonthlyStats(goals, yearNum) {
-		const months = Array.from({ length: 12 }, (_, idx) => {
-			const mNum = String(idx + 1).padStart(2, "0");
-			return {
-				index: idx,
-				key: `${yearNum}-${mNum}`,
-				name: MONTH_NAMES[idx],
-				quarter: Math.floor(idx / 3) + 1,
-				completedTasks: [],
-				completedGoals: [],
-			};
-		});
-
-		const undatedTasks = [];
-
-		goals.forEach((g) => {
-			if (g.status === "в архиве") return;
-
-			g.tasks.forEach((t) => {
-				if (!t.done) return;
-				if (t.doneDate) {
-					const mMatch = t.doneDate.match(/^(\d{4})-(\d{2})$/);
-					if (mMatch && mMatch[1] === String(yearNum)) {
-						const mIdx = parseInt(mMatch[2], 10) - 1;
-						if (mIdx >= 0 && mIdx < 12) {
-							months[mIdx].completedTasks.push({
-								text: t.text,
-								goalTitle: g.title,
-								goalType: g.type,
-							});
-							return;
-						}
-					}
-				}
-				undatedTasks.push({
-					text: t.text,
-					goalTitle: g.title,
-					goalType: g.type,
-				});
-			});
-
-			if (g.status === "выполнена") {
-				const datedSubtasks = g.tasks
-					.map((t) => t.doneDate)
-					.filter((d) => d && d.startsWith(`${yearNum}-`))
-					.sort();
-				if (datedSubtasks.length > 0) {
-					const lastDate = datedSubtasks[datedSubtasks.length - 1];
-					const mIdx = parseInt(lastDate.split("-")[1], 10) - 1;
-					if (mIdx >= 0 && mIdx < 12) {
-						months[mIdx].completedGoals.push(g);
-					}
-				}
-			}
-		});
-
-		const quarters = [1, 2, 3, 4].map((q) => {
-			const qMonths = months.filter((m) => m.quarter === q);
-			const tasksCount = qMonths.reduce((s, m) => s + m.completedTasks.length, 0);
-			const goalsCount = qMonths.reduce((s, m) => s + m.completedGoals.length, 0);
-			return { quarter: q, tasksCount, goalsCount, months: qMonths };
-		});
-
-		return { months, quarters, undatedTasks };
-	}
-
-	renderCards(root, goals, file, direction = "", frontmatterRaw = "") {
-		root.innerHTML = "";
-
-		const fileName = file.basename;
-		const yearMatch = fileName.match(/\b(20\d{2})\b/);
-		const yearNum = yearMatch ? yearMatch[1] : String(new Date().getFullYear());
-		const yearStr = yearMatch ? ` ${yearMatch[1]}` : "";
-
-		// Шапка страницы
-		const headerRow = document.createElement("div");
-		headerRow.className = "agt-header-row";
-
-		const headerSpacer = document.createElement("div");
-		headerSpacer.className = "agt-header-side";
-
-		const pageTitle = document.createElement("h1");
-		pageTitle.className = "agt-page-title";
-		pageTitle.textContent = `Годовые цели${yearStr}`;
-
-		const headerRight = document.createElement("div");
-		headerRight.className = "agt-header-side agt-header-right";
-
-		const addBtn = document.createElement("button");
-		addBtn.className = "agt-add-goal-btn";
-		addBtn.textContent = "+ Новая цель";
-		addBtn.onclick = () => {
-			new GoalModal(this.app, null, async (newGoalData) => {
-				const updatedGoals = [
-					...goals,
-					{
-						title: newGoalData.title,
-						period: newGoalData.period,
-						type: newGoalData.type,
-						status: newGoalData.status,
-						equity: newGoalData.equity,
-						criteria: newGoalData.criteria,
-						tasks: newGoalData.subtasks,
-						doneSummary: newGoalData.doneSummary,
-						analysis: newGoalData.analysis,
-					},
-				];
-				await this.saveAllGoalsToFile(file, frontmatterRaw, direction, updatedGoals);
-			}).open();
-		};
-		headerRight.appendChild(addBtn);
-
-		headerRow.appendChild(headerSpacer);
-		headerRow.appendChild(pageTitle);
-		headerRow.appendChild(headerRight);
-		root.appendChild(headerRow);
-
-		// Секция общей сводки года
-		const activeAndDone = goals.filter((g) => g.status !== "в архиве");
-		const totalProgress =
-			activeAndDone.length > 0
-				? Math.round(
-						activeAndDone.reduce((sum, g) => sum + g.progress, 0) / activeAndDone.length
-				  )
-				: 0;
-
-		const leadGoalsCount = activeAndDone.filter((g) => g.type === "ведущая").length;
-		const suppGoalsCount = activeAndDone.filter((g) => g.type === "поддерживающая").length;
-
-		const summaryCard = document.createElement("div");
-		summaryCard.className = "agt-summary-card";
-		summaryCard.innerHTML = `
-			<div class="agt-summary-direction">
-				<div class="agt-summary-dir-top">
-					<span class="agt-summary-label">Направление года</span>
-					<button class="agt-edit-dir-btn" aria-label="Изменить направление года" title="Изменить направление года">✎</button>
-				</div>
-				<div class="agt-summary-text">${direction ? this.escapeHtml(direction) : "Нажмите, чтобы задать направление года..."}</div>
-			</div>
-			<div class="agt-summary-metrics">
-				<div class="agt-metric-box">
-					<span class="agt-summary-label">Цели по типам</span>
-					<div class="agt-metric-types">
-						<span class="agt-tag-lead">Ведущие: <strong>${leadGoalsCount}</strong></span>
-						<span class="agt-tag-supp">Поддерживающие: <strong>${suppGoalsCount}</strong></span>
-					</div>
-				</div>
-				<div class="agt-metric-box agt-metric-progress">
-					<div class="agt-progress-info">
-						<span>Общий прогресс года</span>
-						<strong>${totalProgress}%</strong>
-					</div>
-					<div class="agt-progress-bar agt-progress-bar-wide">
-						<div class="agt-progress-fill" style="width: ${totalProgress}%"></div>
-						<div class="agt-progress-min-marker" title="Минимум выполнения: 80%"></div>
-					</div>
-				</div>
-			</div>
-		`;
-
-		const openDirectionEditor = () => {
-			new DirectionModal(this.app, direction, async (newDir) => {
-				await this.saveAllGoalsToFile(file, frontmatterRaw, newDir, goals);
-			}).open();
-		};
-
-		const editDirBtn = summaryCard.querySelector(".agt-edit-dir-btn");
-		if (editDirBtn) editDirBtn.onclick = openDirectionEditor;
-
-		const dirTextEl = summaryCard.querySelector(".agt-summary-text");
-		if (dirTextEl) dirTextEl.onclick = openDirectionEditor;
-
-		root.appendChild(summaryCard);
-
-		if (goals.length === 0) {
-			const empty = document.createElement("div");
-			empty.className = "agt-empty";
-			empty.textContent = "Цели не найдены. Нажмите «+ Новая цель» или добавьте ## Название цели в заметку.";
-			root.appendChild(empty);
-			return;
-		}
-
-		// Панель управления
-		const controlsBar = document.createElement("div");
-		controlsBar.className = "agt-controls-bar";
-
-		const segmentedFilter = document.createElement("div");
-		segmentedFilter.className = "agt-segmented-filter";
-
-		const filterTabs = [
-			{ id: "все", label: "Все" },
-			{ id: "активная", label: "Активные" },
-			{ id: "выполнена", label: "Выполненные" },
-			{ id: "в архиве", label: "В архиве" },
-		];
-
-		filterTabs.forEach((tab) => {
-			const btn = document.createElement("button");
-			btn.className = `agt-seg-btn ${this.statusFilter === tab.id ? "is-active" : ""}`;
-			btn.textContent = tab.label;
-			btn.onclick = () => {
-				this.statusFilter = tab.id;
-				this.renderCards(root, goals, file, direction, frontmatterRaw);
-			};
-			segmentedFilter.appendChild(btn);
-		});
-
-		controlsBar.appendChild(segmentedFilter);
-
-		const sortGroup = document.createElement("div");
-		sortGroup.className = "agt-sort-group";
-
-		const sortLabel = document.createElement("span");
-		sortLabel.className = "agt-sort-label";
-		sortLabel.textContent = "Прогресс:";
-		sortGroup.appendChild(sortLabel);
-
-		const sortOptions = [
-			{ id: "desc", label: "↓", title: "По убыванию прогресса" },
-			{ id: "asc", label: "↑", title: "По возрастанию прогресса" },
-		];
-
-		sortOptions.forEach((opt) => {
-			const pill = document.createElement("button");
-			pill.className = `agt-sort-pill ${this.sortOrder === opt.id ? "is-active" : ""}`;
-			pill.textContent = opt.label;
-			pill.title = opt.title;
-			pill.onclick = () => {
-				this.sortOrder = this.sortOrder === opt.id ? "default" : opt.id;
-				this.renderCards(root, goals, file, direction, frontmatterRaw);
-			};
-			sortGroup.appendChild(pill);
-		});
-
-		controlsBar.appendChild(sortGroup);
-		root.appendChild(controlsBar);
-
-		let indexedGoals = goals
-			.map((goal, originalIdx) => ({ goal, originalIdx }))
-			.filter(({ goal }) => {
-				if (this.statusFilter === "все") return true;
-				return goal.status === this.statusFilter;
-			});
-
-		if (this.sortOrder === "asc") {
-			indexedGoals.sort((a, b) => a.goal.progress - b.goal.progress);
-		} else if (this.sortOrder === "desc") {
-			indexedGoals.sort((a, b) => b.goal.progress - a.goal.progress);
-		}
-
-		if (indexedGoals.length === 0) {
-			const emptyFilter = document.createElement("div");
-			emptyFilter.className = "agt-empty";
-			emptyFilter.textContent = "В этой категории пока нет целей.";
-			root.appendChild(emptyFilter);
-		} else {
-			const grid = document.createElement("div");
-			grid.className = "agt-grid";
-
-			indexedGoals.forEach(({ goal, originalIdx }) => {
-				const card = document.createElement("div");
-				card.className = `agt-card agt-card-type-${goal.type === "ведущая" ? "lead" : "supp"} ${
-					goal.status === "в архиве" ? "is-archived" : ""
-				}`;
-
-				// Уровень 1: Заголовок цели
-				const titleEl = document.createElement("h3");
-				titleEl.className = "agt-card-title";
-				titleEl.textContent = goal.title;
-				titleEl.title = "Нажмите, чтобы редактировать или удалить цель";
-				titleEl.onclick = () => {
-					new GoalModal(
-						this.app,
-						goal,
-						async (editedData) => {
-							const updatedGoals = [...goals];
-							updatedGoals[originalIdx] = {
-								title: editedData.title,
-								period: editedData.period,
-								type: editedData.type,
-								status: editedData.status,
-								equity: editedData.equity,
-								criteria: editedData.criteria,
-								tasks: editedData.subtasks,
-								doneSummary: editedData.doneSummary,
-								analysis: editedData.analysis,
-							};
-							await this.saveAllGoalsToFile(file, frontmatterRaw, direction, updatedGoals);
-						},
-						async () => {
-							const updatedGoals = goals.filter((_, i) => i !== originalIdx);
-							this.expandedGoals.delete(goal.title);
-							await this.saveAllGoalsToFile(file, frontmatterRaw, direction, updatedGoals);
-						}
-					).open();
-				};
-				card.appendChild(titleEl);
-
-				// Уровень 2: Период отдельной строкой
-				if (goal.period) {
-					const periodRow = document.createElement("div");
-					periodRow.className = "agt-card-period-row";
-					periodRow.textContent = `📅 ${goal.period}`;
-					card.appendChild(periodRow);
-				}
-
-				// Уровень 3: Все теги в отдельной строке (тип, статус, пакет акций)
-				const tagsRow = document.createElement("div");
-				tagsRow.className = "agt-card-tags-row";
-
-				const typeEl = document.createElement("span");
-				typeEl.className = goal.type === "ведущая" ? "agt-tag-lead" : "agt-tag-supp";
-				typeEl.textContent = goal.type;
-				tagsRow.appendChild(typeEl);
-
-				const statusEl = document.createElement("span");
-				statusEl.className = `agt-status-pill agt-status-${goal.status.replace(/\s+/g, "-")}`;
-				statusEl.textContent = goal.status;
-				tagsRow.appendChild(statusEl);
-
-				const equityEl = document.createElement("span");
-				equityEl.className = "agt-equity-pill";
-				equityEl.title = "Пакет акций: насколько достижение зависит от вас";
-				equityEl.textContent = `Акции: ${goal.equity}%`;
-				tagsRow.appendChild(equityEl);
-
-				card.appendChild(tagsRow);
-
-				if (goal.criteria) {
-					const criteriaEl = document.createElement("div");
-					criteriaEl.className = "agt-criteria";
-					criteriaEl.innerHTML = `<span class="agt-label">Критерии достижения:</span> ${this.escapeHtml(goal.criteria)}`;
-					card.appendChild(criteriaEl);
-				}
-
-				const progWrap = document.createElement("div");
-				progWrap.className = "agt-progress-wrap";
-
-				const progInfo = document.createElement("div");
-				progInfo.className = "agt-progress-info";
-				progInfo.innerHTML = `<span>Прогресс (${goal.completedCount} из ${goal.tasks.length})</span><strong>${goal.progress}%</strong>`;
-
-				const progBar = document.createElement("div");
-				progBar.className = "agt-progress-bar";
-
-				const progFill = document.createElement("div");
-				progFill.className = "agt-progress-fill";
-				progFill.style.width = `${goal.progress}%`;
-
-				const minMarker = document.createElement("div");
-				minMarker.className = "agt-progress-min-marker";
-				minMarker.title = "Минимум выполнения: 80%";
-
-				progBar.appendChild(progFill);
-				progBar.appendChild(minMarker);
-				progWrap.appendChild(progInfo);
-				progWrap.appendChild(progBar);
-				card.appendChild(progWrap);
-
-				const isExpanded = this.expandedGoals.has(goal.title);
-				const toggleBtn = document.createElement("button");
-				toggleBtn.className = `agt-details-toggle-btn ${isExpanded ? "is-open" : ""}`;
-				toggleBtn.innerHTML = isExpanded
-					? `<span>Скрыть задачи и итоги</span><span class="agt-toggle-arrow">▴</span>`
-					: `<span>Задачи и итоги (${goal.tasks.length})</span><span class="agt-toggle-arrow">▾</span>`;
-
-				const tasksDrawer = document.createElement("div");
-				tasksDrawer.className = `agt-tasks-drawer ${isExpanded ? "is-open" : ""}`;
-
-				if (goal.tasks.length === 0) {
-					const noTasks = document.createElement("div");
-					noTasks.className = "agt-no-tasks";
-					noTasks.textContent = "Подзадачи не добавлены";
-					tasksDrawer.appendChild(noTasks);
-				} else {
-					goal.tasks.forEach((task, taskIdx) => {
-						const taskRow = document.createElement("div");
-						taskRow.className = `agt-task-row ${task.done ? "is-done" : ""}`;
-						const dateBadge =
-							task.done && task.doneDate
-								? `<span class="agt-task-date-badge">${this.escapeHtml(task.doneDate)}</span>`
-								: "";
-						taskRow.innerHTML = `
-							<span class="agt-task-check">${task.done ? "✓" : ""}</span>
-							<span class="agt-task-text">${this.escapeHtml(task.text)}</span>
-							${dateBadge}
-						`;
-						taskRow.onclick = async () => {
-							const currentYM = this.getCurrentYearMonth();
-							const updatedGoals = goals.map((g, gi) => {
-								if (gi !== originalIdx) return g;
-								const updatedTasks = g.tasks.map((t, ti) => {
-									if (ti !== taskIdx) return t;
-									const nextDone = !t.done;
-									return {
-										...t,
-										done: nextDone,
-										doneDate: nextDone ? t.doneDate || currentYM : "",
-									};
-								});
-								const newDoneCount = updatedTasks.filter((t) => t.done).length;
-								let updatedStatus = g.status;
-								if (updatedTasks.length > 0) {
-									if (newDoneCount === updatedTasks.length) {
-										updatedStatus = "выполнена";
-									} else if (g.status === "выполнена") {
-										updatedStatus = "активная";
-									}
-								}
-								return { ...g, status: updatedStatus, tasks: updatedTasks };
-							});
-							await this.saveAllGoalsToFile(file, frontmatterRaw, direction, updatedGoals);
-						};
-						tasksDrawer.appendChild(taskRow);
-					});
-				}
-
-				const reflectionBox = document.createElement("div");
-				reflectionBox.className = "agt-reflection-box";
-
-				const doneLine = document.createElement("div");
-				doneLine.className = "agt-reflection-line";
-				doneLine.innerHTML = `<span class="agt-label">Что сделано за год:</span> ${
-					goal.doneSummary
-						? this.escapeHtml(goal.doneSummary)
-						: '<span class="agt-placeholder-muted">Не заполнено (нажмите на заголовок цели)</span>'
-				}`;
-				reflectionBox.appendChild(doneLine);
-
-				const analysisLine = document.createElement("div");
-				analysisLine.className = "agt-reflection-line";
-				analysisLine.innerHTML = `<span class="agt-label">Анализ:</span> ${
-					goal.analysis
-						? this.escapeHtml(goal.analysis)
-						: '<span class="agt-placeholder-muted">Не заполнено</span>'
-				}`;
-				reflectionBox.appendChild(analysisLine);
-
-				tasksDrawer.appendChild(reflectionBox);
-
-				toggleBtn.onclick = () => {
-					if (this.expandedGoals.has(goal.title)) {
-						this.expandedGoals.delete(goal.title);
-						tasksDrawer.classList.remove("is-open");
-						toggleBtn.classList.remove("is-open");
-						toggleBtn.innerHTML = `<span>Задачи и итоги (${goal.tasks.length})</span><span class="agt-toggle-arrow">▾</span>`;
-					} else {
-						this.expandedGoals.add(goal.title);
-						tasksDrawer.classList.add("is-open");
-						toggleBtn.classList.add("is-open");
-						toggleBtn.innerHTML = `<span>Скрыть задачи и итоги</span><span class="agt-toggle-arrow">▴</span>`;
-					}
-				};
-
-				card.appendChild(toggleBtn);
-				card.appendChild(tasksDrawer);
-				grid.appendChild(card);
-			});
-
-			root.appendChild(grid);
-		}
-
-		// Разделитель и кнопка сводки по месяцам и кварталам
-		const divider = document.createElement("hr");
-		divider.className = "agt-section-divider";
-		root.appendChild(divider);
-
-		const summaryToggleWrap = document.createElement("div");
-		summaryToggleWrap.className = "agt-monthly-toggle-wrap";
-
-		const monthlyBtn = document.createElement("button");
-		monthlyBtn.className = `agt-monthly-toggle-btn ${this.showMonthlySummary ? "is-open" : ""}`;
-		monthlyBtn.innerHTML = this.showMonthlySummary
-			? `<span>Скрыть сводку по месяцам и кварталам</span><span class="agt-toggle-arrow">▴</span>`
-			: `<span>Сводка по месяцам и кварталам</span><span class="agt-toggle-arrow">▾</span>`;
-
-		summaryToggleWrap.appendChild(monthlyBtn);
-		root.appendChild(summaryToggleWrap);
-
-		const monthlyDrawer = document.createElement("div");
-		monthlyDrawer.className = `agt-monthly-drawer ${this.showMonthlySummary ? "is-open" : ""}`;
-
-		const { months, quarters, undatedTasks } = this.buildMonthlyStats(goals, yearNum);
-
-		// Блок кварталов (Q1–Q4)
-		const quartersGrid = document.createElement("div");
-		quartersGrid.className = "agt-quarters-grid";
-
-		quarters.forEach((q) => {
-			const qCard = document.createElement("div");
-			qCard.className = `agt-quarter-card ${q.tasksCount > 0 || q.goalsCount > 0 ? "has-activity" : ""}`;
-			qCard.innerHTML = `
-				<div class="agt-quarter-title">Q${q.quarter}</div>
-				<div class="agt-quarter-stats">
-					<span>Завершено задач: <strong>${q.tasksCount}</strong></span>
-					<span>Завершено целей: <strong>${q.goalsCount}</strong></span>
-				</div>
-			`;
-			quartersGrid.appendChild(qCard);
-		});
-		monthlyDrawer.appendChild(quartersGrid);
-
-		// Сетка 12 месяцев
-		const monthsGrid = document.createElement("div");
-		monthsGrid.className = "agt-months-grid";
-
-		months.forEach((m) => {
-			const hasItems = m.completedTasks.length > 0 || m.completedGoals.length > 0;
-			const mCard = document.createElement("div");
-			mCard.className = `agt-month-card ${hasItems ? "has-items" : "is-empty"}`;
-
-			const mHeader = document.createElement("div");
-			mHeader.className = "agt-month-header";
-			mHeader.innerHTML = `
-				<span class="agt-month-name">${m.name}</span>
-				<span class="agt-month-count">${m.completedTasks.length}</span>
-			`;
-			mCard.appendChild(mHeader);
-
-			if (!hasItems) {
-				const emptyM = document.createElement("div");
-				emptyM.className = "agt-month-empty";
-				emptyM.textContent = "Нет закрытых задач";
-				mCard.appendChild(emptyM);
-			} else {
-				const list = document.createElement("div");
-				list.className = "agt-month-items";
-
-				m.completedGoals.forEach((cg) => {
-					const gItem = document.createElement("div");
-					gItem.className = "agt-month-goal-badge";
-					gItem.textContent = `🏆 Цель: ${cg.title}`;
-					list.appendChild(gItem);
-				});
-
-				m.completedTasks.forEach((ct) => {
-					const tItem = document.createElement("div");
-					tItem.className = "agt-month-task-item";
-					tItem.innerHTML = `
-						<span class="agt-month-task-dot ${ct.goalType === "ведущая" ? "is-lead" : "is-supp"}"></span>
-						<span class="agt-month-task-body">
-							<span class="agt-month-task-text">${this.escapeHtml(ct.text)}</span>
-							<span class="agt-month-task-goal">${this.escapeHtml(ct.goalTitle)}</span>
-						</span>
-					`;
-					list.appendChild(tItem);
-				});
-
-				mCard.appendChild(list);
-			}
-
-			monthsGrid.appendChild(mCard);
-		});
-
-		monthlyDrawer.appendChild(monthsGrid);
-
-		if (undatedTasks.length > 0) {
-			const undatedBox = document.createElement("div");
-			undatedBox.className = "agt-undated-note";
-			undatedBox.textContent = `Задач без отметки месяца (отмечены ранее): ${undatedTasks.length} — снимите и поставьте галочку заново, чтобы привязать к текущему месяцу.`;
-			monthlyDrawer.appendChild(undatedBox);
-		}
-
-		monthlyBtn.onclick = () => {
-			this.showMonthlySummary = !this.showMonthlySummary;
-			monthlyDrawer.classList.toggle("is-open", this.showMonthlySummary);
-			monthlyBtn.classList.toggle("is-open", this.showMonthlySummary);
-			monthlyBtn.innerHTML = this.showMonthlySummary
-				? `<span>Скрыть сводку по месяцам и кварталам</span><span class="agt-toggle-arrow">▴</span>`
-				: `<span>Сводка по месяцам и кварталам</span><span class="agt-toggle-arrow">▾</span>`;
-		};
-
-		root.appendChild(monthlyDrawer);
-	}
-
-	escapeHtml(str) {
-		return str
-			.replace(/&/g, "&amp;")
-			.replace(/</g, "&lt;")
-			.replace(/>/g, "&gt;")
-			.replace(/"/g, "&quot;");
-	}
+function resolveImgSrc(app, sourcePath, rawImg) {
+  if (!rawImg) return null;
+  let link = rawImg.trim();
+  const wiki = link.match(/^!\[\[([^|\]]+)(?:\|[^\]]*)?\]\]$/);
+  if (wiki) link = wiki[1].trim();
+  else {
+    const md = link.match(/^!\[[^\]]*\]\(([^)]+)\)$/);
+    if (md) link = md[1].trim();
+  }
+  if (/^https?:\/\//i.test(link) || /^data:/i.test(link)) return link;
+  const file = app.metadataCache.getFirstLinkpathDest(link, sourcePath || '');
+  if (file instanceof TFile) return app.vault.getResourcePath(file);
+  return null;
+}
+
+function createSheet(el, title, subtitle, modClass = '') {
+  el.empty();
+  const sheet = el.createDiv({ cls: 'swb-sheet ' + modClass });
+  sheet.createDiv({ cls: 'swb-frame-outer' });
+  sheet.createDiv({ cls: 'swb-frame-inner' });
+  sheet.createDiv({ cls: 'swb-decor-top-left' });
+  sheet.createDiv({ cls: 'swb-decor-bottom-right' });
+
+  const body = sheet.createDiv({ cls: 'swb-body' });
+  if (title) {
+    const head = body.createDiv({ cls: 'swb-head' });
+    head.createDiv({ cls: 'swb-star-divider' });
+    head.createEl('h2', { cls: 'swb-title', text: title });
+    if (subtitle) head.createDiv({ cls: 'swb-sub', text: subtitle });
+  }
+  return body;
+}
+
+function renderLines(parent, text, minLines = 3) {
+  const wrap = parent.createDiv({ cls: 'swb-lines' });
+  const rawLines = String(text || '').split(/\\n|\n/).map((s) => s.trim()).filter(Boolean);
+  const count = Math.max(minLines, rawLines.length);
+  for (let i = 0; i < count; i++) {
+    wrap.createDiv({ cls: 'swb-line', text: rawLines[i] || '' });
+  }
+}
+
+async function updateBlockLine(app, ctx, el, lineMatcher, replacer) {
+  const info = ctx.getSectionInfo(el);
+  if (!info || !ctx.sourcePath) return;
+  const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
+  if (!(file instanceof TFile)) return;
+  await app.vault.process(file, (content) => {
+    const lines = content.split('\n');
+    for (let i = info.lineStart + 1; i < info.lineEnd && i < lines.length; i++) {
+      if (lineMatcher(lines[i])) {
+        lines[i] = replacer(lines[i]);
+        break;
+      }
+    }
+    return lines.join('\n');
+  });
+}
+
+module.exports = class StrategicWorkbookPlugin extends Plugin {
+  async onload() {
+    // 1. Обложка (Страница 1)
+    this.registerMarkdownCodeBlockProcessor('swb-cover', (src, el, ctx) => {
+      const data = parseKv(src);
+      el.empty();
+      const cover = el.createDiv({ cls: 'swb-cover' });
+      const bgUrl = resolveImgSrc(this.app, ctx.sourcePath, data['Фон']);
+      if (bgUrl) cover.style.backgroundImage = `url("${bgUrl}")`;
+      cover.createDiv({ cls: 'swb-cover-overlay' });
+      const inner = cover.createDiv({ cls: 'swb-cover-inner' });
+    });
+
+    // 2. Карта года — единая змейка из 12 месяцев (Страница 2)
+    this.registerMarkdownCodeBlockProcessor('swb-year-map', (src, el, ctx) => {
+      const data = parseKv(src);
+      const body = createSheet(
+        el,
+        data['Заголовок'] || 'Карта года',
+        data['Подзаголовок'] || 'Заполните ваш таймлайн года — выберите одну самую говорящую фотографию и напишите, о чем был этот месяц',
+        'swb-page-map'
+      );
+
+      const grid = body.createDiv({ cls: 'swb-map-grid' });
+
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.classList.add('swb-snake-svg');
+      grid.appendChild(svg);
+
+      const maskId = 'swb-snake-mask-' + Math.random().toString(36).slice(2, 9);
+
+      const rows = [
+        [0, 1],
+        [2, 3],
+        [4, 5],
+        [6, 7],
+        [8, 9],
+        [10, 11],
+      ];
+
+      const circles = [];
+      const textBoxes = [];
+
+      rows.forEach((pair, rIdx) => {
+        const rowEl = grid.createDiv({ cls: 'swb-map-row ' + (rIdx % 2 === 1 ? 'is-reverse' : '') });
+        if (rIdx === 1 || rIdx === 3) {
+          rowEl.createDiv({ cls: 'swb-map-trees' });
+        }
+
+        pair.forEach((mIdx, pos) => {
+          const mName = SWB_MONTHS[mIdx];
+          const { img, text } = splitImageAndText(data[mName]);
+          const node = rowEl.createDiv({ cls: 'swb-map-node ' + (pos === 0 ? 'is-left' : 'is-right') });
+
+          const textBox = node.createDiv({ cls: 'swb-map-text' });
+          textBox.createDiv({ cls: 'swb-map-mname', text: mName });
+          renderLines(textBox, text, 3);
+          textBoxes[mIdx] = textBox;
+
+          const circle = node.createDiv({ cls: 'swb-circle-photo' });
+          circles[mIdx] = circle;
+
+          const url = resolveImgSrc(this.app, ctx.sourcePath, img);
+          if (url) {
+            const im = circle.createEl('img', { attr: { src: url, alt: mName } });
+            im.addClass('swb-photo-img');
+          } else {
+            circle.createSpan({ cls: 'swb-photo-hint', text: '📷' });
+          }
+        });
+      });
+
+      const drawSnake = () => {
+        const gRect = grid.getBoundingClientRect();
+        if (!gRect.width || !gRect.height) return;
+
+        if (gRect.width < 520) {
+          svg.innerHTML = '';
+          return;
+        }
+
+        svg.setAttribute('viewBox', `0 0 ${gRect.width} ${gRect.height}`);
+
+        const pts = circles.map((c) => {
+          const r = c.getBoundingClientRect();
+          return {
+            x: r.left - gRect.left + r.width / 2,
+            y: r.top - gRect.top + r.height / 2,
+          };
+        });
+
+        if (pts.length < 12) return;
+
+        let d = `M ${pts[0].x} ${pts[0].y}`;
+
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+
+          if (i % 2 === 0) {
+            d += ` L ${p2.x} ${p2.y}`;
+          } else {
+            const rowIndex = Math.floor(i / 2);
+            const isRightTurn = rowIndex % 2 === 0;
+            const buldge = isRightTurn ? 95 : -95;
+
+            const cp1x = p1.x + buldge;
+            const cp1y = p1.y;
+            const cp2x = p2.x + buldge;
+            const cp2y = p2.y;
+
+            d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+          }
+        }
+
+        const padX = 8;
+        const padY = 6;
+        const cutouts = textBoxes.map((tb) => {
+          if (!tb) return '';
+          const r = tb.getBoundingClientRect();
+          if (!r.width || !r.height) return '';
+          const x = r.left - gRect.left - padX;
+          const y = r.top - gRect.top - padY;
+          const w = r.width + padX * 2;
+          const h = r.height + padY * 2;
+          return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="8" fill="black" />`;
+        }).join('');
+
+        svg.innerHTML = `
+          <defs>
+            <mask id="${maskId}" maskUnits="userSpaceOnUse" x="-150" y="-50" width="${gRect.width + 300}" height="${gRect.height + 100}">
+              <rect x="-150" y="-50" width="${gRect.width + 300}" height="${gRect.height + 100}" fill="white" />
+              ${cutouts}
+            </mask>
+          </defs>
+          <g mask="url(#${maskId})">
+            <path d="${d}" class="swb-snake-shadow" />
+            <path d="${d}" class="swb-snake-base" />
+            <path d="${d}" class="swb-snake-stripes" />
+          </g>
+        `;
+      };
+
+      requestAnimationFrame(() => {
+        drawSnake();
+        setTimeout(drawSnake, 150);
+      });
+      const ro = new ResizeObserver(() => drawSnake());
+      ro.observe(grid);
+    });
+
+    // 3. Топ событий и достижений года (Страница 3)
+    this.registerMarkdownCodeBlockProcessor('swb-top-events', (src, el, ctx) => {
+      const data = parseKv(src);
+      const body = createSheet(
+        el,
+        data['Заголовок'] || 'Топ событий года',
+        data['Подзаголовок'] || 'Составьте на этой странице свой рейтинг лучших событий и главных достижений года, дополните их фотографиями',
+        'swb-page-events'
+      );
+
+      body.createDiv({ cls: 'swb-sec-label', text: 'Топ-5 событий года' });
+      const evGrid = body.createDiv({ cls: 'swb-events-grid' });
+      for (let i = 1; i <= 5; i++) {
+        const { img, text } = splitImageAndText(data[`Событие ${i}`]);
+        const card = evGrid.createDiv({ cls: `swb-event-card is-pos-${i}` });
+        const circle = card.createDiv({ cls: 'swb-event-circle' });
+        const url = resolveImgSrc(this.app, ctx.sourcePath, img);
+        if (url) {
+          circle.createEl('img', { cls: 'swb-photo-img', attr: { src: url, alt: `Событие ${i}` } });
+        } else {
+          circle.createSpan({ cls: 'swb-event-num', text: String(i) });
+        }
+        renderLines(card, text, 3);
+      }
+
+      body.createDiv({ cls: 'swb-sec-label', text: '🏆 Топ-5 достижений года' });
+      const achGrid = body.createDiv({ cls: 'swb-ach-grid' });
+      for (let i = 1; i <= 5; i++) {
+        const { img, text } = splitImageAndText(data[`Достижение ${i}`]);
+        const box = achGrid.createDiv({ cls: `swb-ach-card is-pos-${i}` });
+        box.createSpan({ cls: 'swb-ach-num', text: String(i) });
+        const url = resolveImgSrc(this.app, ctx.sourcePath, img);
+        if (url) {
+          box.createEl('img', { cls: 'swb-ach-img', attr: { src: url, alt: `Достижение ${i}` } });
+        }
+        if (text) box.createDiv({ cls: 'swb-ach-text', text });
+      }
+    });
+
+    // 4. Общие итоги года / Место для подумать (Страницы 4 и 9)
+    this.registerMarkdownCodeBlockProcessor('swb-lined-page', (src, el) => {
+      const lines = String(src || '').split('\n');
+      let title = 'Общие итоги года';
+      let subtitle = '';
+      let rowsCount = 24;
+      const items = [];
+
+      for (const raw of lines) {
+        const l = raw.trim();
+        if (l.startsWith('Заголовок:')) title = l.slice(10).trim();
+        else if (l.startsWith('Подзаголовок:')) subtitle = l.slice(13).trim();
+        else if (l.startsWith('Строк:')) rowsCount = parseInt(l.slice(6).trim(), 10) || 24;
+        else if (l.startsWith('- ')) items.push(l.slice(2).trim());
+        else if (l && !l.startsWith('//')) items.push(l);
+      }
+
+      const body = createSheet(el, title, subtitle, 'swb-page-lined');
+      const sheetLines = body.createDiv({ cls: 'swb-full-lines' });
+      const total = Math.max(rowsCount, items.length);
+      for (let i = 0; i < total; i++) {
+        sheetLines.createDiv({ cls: 'swb-line', text: items[i] || '' });
+      }
+    });
+
+    // 5. Ритмы года — график с поддержкой сравнения с прошлым годом (Страница 5)
+    this.registerMarkdownCodeBlockProcessor('swb-rhythms', (src, el) => {
+      const data = parseKv(src);
+      const body = createSheet(
+        el,
+        data['Заголовок'] || 'Ритмы года',
+        data['Подзаголовок'] || 'Я предлагаю вам проанализировать ваши спады и подъемы года. Отметьте на графике ваш уровень ресурса и продуктивности от -5 совсем плохо до +5 великолепно',
+        'swb-page-rhythms'
+      );
+
+      const s1Name = data['Серия 1'] || 'Уровень ресурса';
+      const s2Name = data['Серия 2'] || 'Продуктивность';
+      const curYearLabel = data['Текущий год'] || data['Год'] || 'Этот год';
+      const prevYearLabel = data['Прошлый год'] || 'Прошлый год';
+
+      const parseSeries = (raw) => {
+        if (!raw) return Array(12).fill(null);
+        return raw.split(/[,;\s]+/).slice(0, 12).map((v) => {
+          const t = v.trim();
+          if (!t || t === '-' || t === 'null') return null;
+          const n = parseFloat(t);
+          return Number.isFinite(n) ? Math.max(-5, Math.min(5, n)) : null;
+        });
+      };
+
+      const s1 = parseSeries(data['Ресурс'] || data['Значения 1']);
+      const s2 = parseSeries(data['Продуктивность'] || data['Значения 2']);
+      const prevS1 = parseSeries(data['Ресурс прошлый год'] || data['Прошлый ресурс']);
+      const prevS2 = parseSeries(data['Продуктивность прошлый год'] || data['Прошлая продуктивность']);
+
+      const hasPrev = prevS1.some((v) => v !== null) || prevS2.some((v) => v !== null);
+
+      const legend = body.createDiv({ cls: 'swb-rhythm-legend' });
+      const l1 = legend.createDiv({ cls: 'swb-rhythm-leg-item' });
+      l1.createSpan({ cls: 'swb-leg-dot is-s1' });
+      l1.createSpan({ text: s1Name });
+
+      const l2 = legend.createDiv({ cls: 'swb-rhythm-leg-item' });
+      l2.createSpan({ cls: 'swb-leg-dot is-s2' });
+      l2.createSpan({ text: s2Name });
+
+      if (hasPrev) {
+        const yCur = legend.createDiv({ cls: 'swb-rhythm-leg-item is-year-tag' });
+        const curPair = yCur.createSpan({ cls: 'swb-leg-pair' });
+        curPair.createSpan({ cls: 'swb-leg-line is-s1 is-cur' });
+        curPair.createSpan({ cls: 'swb-leg-line is-s2 is-cur' });
+        yCur.createSpan({ text: curYearLabel });
+
+        const yPrev = legend.createDiv({ cls: 'swb-rhythm-leg-item is-year-tag' });
+        const prevPair = yPrev.createSpan({ cls: 'swb-leg-pair' });
+        prevPair.createSpan({ cls: 'swb-leg-line is-s1 is-prev' });
+        prevPair.createSpan({ cls: 'swb-leg-line is-s2 is-prev' });
+        yPrev.createSpan({ text: prevYearLabel });
+      }
+
+      const chartBox = body.createDiv({ cls: 'swb-rhythm-chart' });
+      const W = 680, H = 310, L = 34, R = 14, T = 18, B = 32;
+      const plotW = W - L - R;
+      const plotH = H - T - B;
+      const colW = plotW / 12;
+      const rowH = plotH / 11;
+
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.classList.add('swb-rhythm-svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      chartBox.appendChild(svg);
+
+      const yForVal = (val) => T + ((5 - val) + 0.5) * rowH;
+      const xForCol = (idx) => L + (idx + 0.5) * colW;
+
+      let svgHtml = '';
+
+      for (let i = 0; i <= 11; i++) {
+        const y = T + i * rowH;
+        const isZeroLine = i === 5 || i === 6;
+        svgHtml += `<line x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="swb-grid-line${isZeroLine ? ' is-zero' : ''}" />`;
+        if (i < 11) {
+          const val = 5 - i;
+          svgHtml += `<text x="${L - 8}" y="${(T + (i + 0.5) * rowH + 3.5).toFixed(1)}" text-anchor="end" class="swb-axis-label">${val}</text>`;
+        }
+      }
+
+      svgHtml += `<line x1="${L}" x2="${L}" y1="${H - B}" y2="6" class="swb-axis-arrow" />`;
+      svgHtml += `<polygon points="${L},2 ${L - 4},10 ${L + 4},10" class="swb-axis-arrow-head" />`;
+      svgHtml += `<rect x="${L}" y="${H - B}" width="${plotW.toFixed(1)}" height="24" class="swb-months-bar" />`;
+
+      for (let c = 0; c <= 12; c++) {
+        const x = L + c * colW;
+        svgHtml += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${H - B + 24}" class="swb-grid-line" />`;
+        if (c < 12) {
+          svgHtml += `<text x="${(x + colW / 2).toFixed(1)}" y="${H - B + 16}" text-anchor="middle" class="swb-month-label">${SWB_MONTHS_SHORT[c]}</text>`;
+        }
+      }
+
+      const buildSeriesSvg = (vals, clsName, yearPrefix = '', dotRadius = 4.2) => {
+        const pts = [];
+        vals.forEach((v, i) => {
+          if (v !== null && v !== undefined) pts.push({ i, v, x: xForCol(i), y: yForVal(v) });
+        });
+        if (!pts.length) return '';
+        let out = '';
+        if (pts.length > 1) {
+          const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          out += `<path d="${d}" class="swb-series-line ${clsName}" />`;
+        }
+        for (const p of pts) {
+          const prefix = yearPrefix ? `${yearPrefix} — ` : '';
+          const label = `${prefix}${SWB_MONTHS[p.i]}: ${p.v > 0 ? '+' + p.v : p.v}`;
+          out += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${dotRadius}" class="swb-series-dot ${clsName}"><title>${label}</title></circle>`;
+        }
+        return out;
+      };
+
+      svgHtml += buildSeriesSvg(prevS1, 'is-s1 is-prev', prevYearLabel, 3.0);
+      svgHtml += buildSeriesSvg(prevS2, 'is-s2 is-prev', prevYearLabel, 3.0);
+
+      svgHtml += buildSeriesSvg(s1, 'is-s1 is-cur', hasPrev ? curYearLabel : '', 4.2);
+      svgHtml += buildSeriesSvg(s2, 'is-s2 is-cur', hasPrev ? curYearLabel : '', 4.2);
+
+      svg.innerHTML = svgHtml;
+
+      const questions = [
+        ['Что было причиной моих подъемов? Как я могу на них влиять?', data['Причины подъемов']],
+        ['Что было причиной моих спадов? Как я могу их избежать в следующем году?', data['Причины спадов']],
+        ['Выводы и открытия:', data['Выводы']],
+      ];
+      for (const [qTitle, qAns] of questions) {
+        const qBox = body.createDiv({ cls: 'swb-q-block' });
+        qBox.createDiv({ cls: 'swb-q-title', text: qTitle });
+        renderLines(qBox, qAns, 3);
+      }
+    });
+
+        // 6. Подарки года (Страница 6) — только заполненные пункты
+    this.registerMarkdownCodeBlockProcessor('swb-gifts', (src, el) => {
+      const lines = String(src || '').split('\n');
+      const big = [];
+      const small = [];
+      let mode = '';
+      for (const raw of lines) {
+        const l = raw.trim();
+        if (!l || l.startsWith('//')) continue;
+        if (/^Крупные подарки/i.test(l)) { mode = 'big'; continue; }
+        if (/^Маленькие радости/i.test(l)) { mode = 'small'; continue; }
+        const clean = l.replace(/^[-*]\s*/, '').trim();
+        if (!clean) continue;
+        if (mode === 'big') big.push(clean);
+        else if (mode === 'small') small.push(clean);
+      }
+
+      const body = createSheet(
+        el,
+        'Подарки года',
+        'Давайте соберем на этой странице все приятные неожиданности и подарки, которые вам преподнесла жизнь в этом году. Ключевое: это происходило без ваших усилий',
+        'swb-page-gifts'
+      );
+
+      if (big.length > 0) {
+        body.createDiv({ cls: 'swb-sec-label', text: 'Крупные подарки' });
+        const bigGrid = body.createDiv({ cls: 'swb-gifts-grid' });
+        for (const item of big) {
+          const card = bigGrid.createDiv({ cls: 'swb-gift-card' });
+          card.createSpan({ cls: 'swb-gift-ico', text: '🎁' });
+          card.createSpan({ cls: 'swb-gift-text', text: item });
+        }
+      }
+
+      if (small.length > 0) {
+        body.createDiv({ cls: 'swb-sec-label', text: 'Маленькие радости' });
+        const smallGrid = body.createDiv({ cls: 'swb-joys-grid' });
+        for (const item of small) {
+          const row = smallGrid.createDiv({ cls: 'swb-joy-row' });
+          row.createSpan({ cls: 'swb-candy-dot' });
+          row.createDiv({ cls: 'swb-line', text: item });
+        }
+      }
+    });
+
+    // 7. Мой топ года — 4 ряда по 5 карточек (Страница 7)
+    this.registerMarkdownCodeBlockProcessor('swb-my-top', (src, el, ctx) => {
+      const data = parseKv(src);
+      const body = createSheet(
+        el,
+        data['Заголовок'] || 'Мой топ года',
+        data['Подзаголовок'] || 'Разместите ниже обложки лучших фильмов и книг года, составьте топ увлечений и при желании добавьте свою категорию',
+        'swb-page-top'
+      );
+
+      const cats = [
+        ['Любимые книги года', data['Книги']],
+        ['Любимые фильмы и сериалы года', data['Фильмы']],
+        ['Лучшие увлечения и занятия года', data['Увлечения']],
+        [data['Название своей категории'] || 'Своя категория ......................................', data['Своя категория']],
+      ];
+
+      for (const [label, rawList] of cats) {
+        body.createDiv({ cls: 'swb-sec-label', text: label });
+        const row = body.createDiv({ cls: 'swb-posters-row' });
+        const items = String(rawList || '').split(',').map((s) => s.trim()).filter(Boolean);
+        for (let i = 0; i < 5; i++) {
+          const slot = row.createDiv({ cls: 'swb-poster-slot' });
+          if (items[i]) {
+            const { img, text } = splitImageAndText(items[i]);
+            const url = resolveImgSrc(this.app, ctx.sourcePath, img);
+            if (url) {
+              slot.createEl('img', { cls: 'swb-poster-img', attr: { src: url, alt: text || label } });
+            } else {
+              slot.createDiv({ cls: 'swb-poster-text', text: text || items[i] });
+            }
+          }
+        }
+      }
+    });
+
+        // 8. Анализ целей — только заполненные строки с кликабельным прогрессом (Страница 8)
+    this.registerMarkdownCodeBlockProcessor('swb-goals-analysis', (src, el, ctx) => {
+      const lines = String(src || '').split('\n');
+      const goals = [];
+      for (const raw of lines) {
+        const l = raw.trim();
+        if (!l || l.startsWith('//')) continue;
+        const m = l.match(/^Цель\s+(\d+)\s*:\s*(.*)$/i);
+        if (m) {
+          const parts = m[2].split('|').map((s) => s.trim());
+          const item = {
+            num: Number(m[1]),
+            name: parts[0] || '',
+            share: parts[1] || '',
+            progress: parts[2] || '',
+            done: parts[3] || '',
+            analysis: parts[4] || '',
+          };
+          if (item.name || item.share || item.progress || item.done || item.analysis) {
+            goals.push(item);
+          }
+        }
+      }
+
+      const body = createSheet(
+        el,
+        'Анализ целей',
+        'Вспомните ваши годовые цели и проанализируйте их по алгоритму без галочек и крестиков',
+        'swb-page-analysis'
+      );
+
+      if (!goals.length) return;
+
+      const cols = body.createDiv({ cls: 'swb-an-head' });
+      cols.createDiv({ text: 'Цель' });
+      cols.createDiv({ text: 'Что сделано за год' });
+      cols.createDiv({ text: 'Анализ' });
+
+      const pcts = ['25%', '50%', '75%', '100%'];
+      for (const g of goals) {
+        const i = g.num;
+        const row = body.createDiv({ cls: 'swb-an-row' });
+
+        const c1 = row.createDiv({ cls: 'swb-an-col1' });
+        c1.createDiv({ cls: 'swb-an-goalbox', text: g.name });
+
+        const renderPills = (label, currentVal, fieldIndex) => {
+          c1.createDiv({ cls: 'swb-an-sub', text: label });
+          const bar = c1.createDiv({ cls: 'swb-pct-bar' });
+          for (const p of pcts) {
+            const pill = bar.createSpan({ cls: 'swb-pct-pill' + (currentVal === p ? ' is-active' : ''), text: p });
+            pill.addEventListener('click', () => {
+              const nextVal = currentVal === p ? '' : p;
+              updateBlockLine(
+                this.app, ctx, el,
+                (line) => new RegExp(`^\\s*Цель\\s+${i}\\s*:`, 'i').test(line),
+                (line) => {
+                  const idx = line.indexOf(':');
+                  const prefix = line.slice(0, idx + 1);
+                  const arr = line.slice(idx + 1).split('|').map((s) => s.trim());
+                  while (arr.length < 5) arr.push('');
+                  arr[fieldIndex] = nextVal;
+                  return `${prefix} ${arr.join(' | ')}`;
+                }
+              );
+            });
+          }
+        };
+
+        renderPills('Пакет акций', g.share, 1);
+        renderPills('Прогресс', g.progress, 2);
+
+        const doneBox = row.createDiv({ cls: 'swb-an-box', text: g.done });
+        doneBox.setAttribute('data-label', 'Что сделано за год');
+        const anBox = row.createDiv({ cls: 'swb-an-box', text: g.analysis });
+        anBox.setAttribute('data-label', 'Анализ');
+      }
+    });
+
+        // 9. Уроки и 7 ключей на 2027 год (Страница 10)
+    this.registerMarkdownCodeBlockProcessor('swb-lessons-keys', (src, el) => {
+      const lines = String(src || '').split('\n');
+      const lessons = [];
+      const keys = [];
+      let mode = '';
+      for (const raw of lines) {
+        const l = raw.trim();
+        if (!l || l.startsWith('//')) continue;
+        if (/^Уроки/i.test(l)) { mode = 'lessons'; continue; }
+        if (/^Ключи/i.test(l)) { mode = 'keys'; continue; }
+        if (mode === 'lessons') {
+          const val = l.replace(/^[-*]\s*/, '').trim();
+          if (val) lessons.push(val);
+        } else if (mode === 'keys') {
+          const m = l.match(/^\d+\.\s*(.*)$/);
+          const parts = (m ? m[1] : l).split('|').map((s) => s.trim());
+          if (parts[0] || parts[1]) {
+            keys.push({ title: parts[0] || '', action: parts[1] || '' });
+          }
+        }
+      }
+
+      const body = createSheet(
+        el,
+        'Уроки и ключи',
+        'Запишите на этой странице ваши открытия и выводы после подведения итогов, а затем выберите топ-7 самых важных пунктов, которые станут ключами на 2027 год',
+        'swb-page-keys'
+      );
+
+      if (lessons.length > 0) {
+        body.createDiv({ cls: 'swb-sec-label', text: 'Уроки и выводы года' });
+        const lList = body.createDiv({ cls: 'swb-lessons-list' });
+        for (const lesson of lessons) {
+          const row = lList.createDiv({ cls: 'swb-joy-row' });
+          row.createSpan({ cls: 'swb-candy-dot' });
+          row.createDiv({ cls: 'swb-line', text: lesson });
+        }
+      }
+
+      if (keys.length > 0) {
+        body.createDiv({ cls: 'swb-sec-label', text: '7 ключей на 2027 год' });
+        const kGrid = body.createDiv({ cls: 'swb-keys-grid' });
+        keys.forEach((k, i) => {
+          const card = kGrid.createDiv({ cls: `swb-key-card is-pos-${i + 1}` });
+          card.createSpan({ cls: 'swb-key-ico', text: '🗝️' });
+          const content = card.createDiv({ cls: 'swb-key-content' });
+          const l1 = content.createDiv({ cls: 'swb-key-line' });
+          l1.createSpan({ text: 'Ключ: ' });
+          l1.createSpan({ cls: 'swb-user-val', text: k.title });
+          const l2 = content.createDiv({ cls: 'swb-key-line is-sub' });
+          l2.createSpan({ text: 'Что конкретно буду делать: ' });
+          l2.createSpan({ cls: 'swb-user-val', text: k.action });
+        });
+      }
+    });
+
+    // 10. Видение будущего (Страница 11)
+    this.registerMarkdownCodeBlockProcessor('swb-vision', (src, el, ctx) => {
+      const data = parseKv(src);
+      const body = createSheet(
+        el,
+        data['Заголовок'] || 'Видение будущего',
+        data['Подзаголовок'] || 'Сделайте на этой странице визуальную карту вашей жизни мечты, а ниже выделите опорные элементы',
+        'swb-page-vision'
+      );
+
+      const board = body.createDiv({ cls: 'swb-vision-board' });
+      const url = resolveImgSrc(this.app, ctx.sourcePath, data['Карта мечты']);
+      if (url) {
+        board.createEl('img', { cls: 'swb-vision-img', attr: { src: url, alt: 'Карта жизни мечты' } });
+      } else {
+        board.createDiv({ cls: 'swb-vision-placeholder', text: 'Вставьте ссылку на коллаж в поле «Карта мечты: ![[...]]»' });
+      }
+
+      body.createDiv({ cls: 'swb-sec-label', text: 'Ключевые элементы карты' });
+      const elGrid = body.createDiv({ cls: 'swb-vision-elements' });
+      for (let i = 1; i <= 6; i++) {
+        const item = elGrid.createDiv({ cls: `swb-vel-card is-pos-${i}` });
+        item.createSpan({ cls: 'swb-vel-num', text: String(i) });
+        item.createSpan({ cls: 'swb-vel-text', text: data[`Элемент ${i}`] || '' });
+      }
+    });
+
+    // 11. Анализ видения будущего — 3 элемента на лист (Страницы 12 и 13)
+    this.registerMarkdownCodeBlockProcessor('swb-vision-analysis', (src, el) => {
+      const data = parseKv(src);
+      const startNum = parseInt(data['Начать с номера'], 10) || 1;
+      const body = createSheet(
+        el,
+        'Анализ видения будущего',
+        'Проанализируйте ключевые элементы, определите, какие чувства вы хотите испытать и какие детали вы можете внедрить в свою жизнь уже сейчас',
+        'swb-page-vanalysis'
+      );
+
+      for (let idx = 0; idx < 3; idx++) {
+        const n = startNum + idx;
+        const block = body.createDiv({ cls: 'swb-va-block' });
+        block.createDiv({ cls: 'swb-va-num', text: String(n) });
+
+        const cols = block.createDiv({ cls: 'swb-va-cols' });
+        const left = cols.createDiv({ cls: 'swb-va-col' });
+        left.createDiv({ cls: 'swb-va-q', text: 'Направление из карты жизни мечты' });
+        left.createDiv({ cls: 'swb-va-box is-sm', text: data[`${n}. Направление`] || '' });
+        left.createDiv({ cls: 'swb-va-q', text: 'Какие чувства я хочу испытать?' });
+        left.createDiv({ cls: 'swb-va-box is-md', text: data[`${n}. Чувства`] || '' });
+        left.createDiv({ cls: 'swb-va-q', text: 'Как я могу почувствовать это проще?' });
+        left.createDiv({ cls: 'swb-va-box is-md', text: data[`${n}. Проще`] || '' });
+
+        const right = cols.createDiv({ cls: 'swb-va-col' });
+        right.createDiv({ cls: 'swb-va-q', text: 'Что я могу сделать для достижения?' });
+        right.createDiv({ cls: 'swb-va-box is-lg', text: data[`${n}. Действия`] || '' });
+        right.createDiv({ cls: 'swb-va-q', text: 'Что мне доступно уже сейчас?' });
+        right.createDiv({ cls: 'swb-va-box is-md', text: data[`${n}. Сейчас`] || '' });
+      }
+    });
+
+    // 12. Карта года — общий план и слово года (Страница 14)
+    this.registerMarkdownCodeBlockProcessor('swb-year-plan', (src, el, ctx) => {
+      const data = parseKv(src);
+      const body = createSheet(
+        el,
+        'Карта года',
+        'Составьте здесь общий план на год: пропишите намерение, ключевые направления, вспомните уроки. Это будет ваш маршрутный лист',
+        'swb-page-plan'
+      );
+
+      body.createDiv({ cls: 'swb-sec-label', text: 'Намерение/слово года' });
+      body.createDiv({ cls: 'swb-word-banner', text: data['Слово года'] || '' });
+
+      body.createDiv({ cls: 'swb-sec-label', text: 'Мои цели/направления на год:' });
+      const pcts = ['25%', '50%', '75%', '100%'];
+
+      const renderDirCard = (parent, i) => {
+        const raw = data[`Направление ${i}`] || '';
+        const parts = raw.split('|').map((s) => s.trim());
+        const dName = parts[0] || '';
+        const dDesc = parts[1] || '';
+        const dProg = parts[2] || '';
+
+        const card = parent.createDiv({ cls: 'swb-dir-card' });
+        card.createDiv({ cls: 'swb-dir-lbl', text: 'Направление' });
+        card.createDiv({ cls: 'swb-dir-name', text: dName });
+        card.createDiv({ cls: 'swb-dir-lbl', text: 'Описание' });
+        card.createDiv({ cls: 'swb-dir-desc', text: dDesc });
+        card.createDiv({ cls: 'swb-dir-lbl', text: 'Прогресс' });
+        const bar = card.createDiv({ cls: 'swb-pct-bar' });
+        for (const p of pcts) {
+          const pill = bar.createSpan({ cls: 'swb-pct-pill' + (dProg === p ? ' is-active' : ''), text: p });
+          pill.addEventListener('click', () => {
+            const nextVal = dProg === p ? '' : p;
+            updateBlockLine(
+              this.app, ctx, el,
+              (line) => new RegExp(`^\\s*Направление\\s+${i}\\s*:`, 'i').test(line),
+              (line) => {
+                const idx = line.indexOf(':');
+                const prefix = line.slice(0, idx + 1);
+                const arr = line.slice(idx + 1).split('|').map((s) => s.trim());
+                while (arr.length < 3) arr.push('');
+                arr[2] = nextVal;
+                return `${prefix} ${arr.join(' | ')}`;
+              }
+            );
+          });
+        }
+      };
+
+      const rowTop = body.createDiv({ cls: 'swb-dir-row-2' });
+      renderDirCard(rowTop, 1);
+      renderDirCard(rowTop, 2);
+
+      const rowBot = body.createDiv({ cls: 'swb-dir-row-3' });
+      renderDirCard(rowBot, 3);
+      renderDirCard(rowBot, 4);
+      renderDirCard(rowBot, 5);
+
+      const q1 = body.createDiv({ cls: 'swb-q-block' });
+      q1.createDiv({ cls: 'swb-q-title', text: 'В каком состоянии и настроении я хочу провести этот год?' });
+      renderLines(q1, data['Состояние'], 3);
+
+      const q2 = body.createDiv({ cls: 'swb-q-block' });
+      q2.createDiv({ cls: 'swb-q-title', text: 'Какие уроки прошлого года я хочу использовать в этом?' });
+      renderLines(q2, data['Уроки'], 3);
+    });
+
+    // 13. Разбор видения — дороги, указатель «Я сейчас», путевые столбы (Страницы 15–16)
+    this.registerMarkdownCodeBlockProcessor('swb-vision-breakdown', (src, el) => {
+      const data = parseKv(src);
+      const body = createSheet(
+        el,
+        'Разбор видения',
+        'Ниже вы можете расписать подробнее отдельное направление, а также продумать, каким путем вы можете к нему отправиться',
+        'swb-page-vbreak'
+      );
+
+      body.createDiv({ cls: 'swb-sec-label', text: 'Мое видение' });
+      body.createDiv({ cls: 'swb-word-banner', text: data['Видение'] || '' });
+
+      body.createDiv({ cls: 'swb-sec-label', text: 'Открытые дороги' });
+      body.createDiv({ cls: 'swb-sec-sub', text: 'Какие пути к видению вы сейчас видите?' });
+
+      const roads = body.createDiv({ cls: 'swb-roads-grid' });
+      for (let i = 1; i <= 3; i++) {
+        const rCol = roads.createDiv({ cls: `swb-road-col is-road-${i}` });
+        renderLines(rCol, data[`Дорога ${i}`], 6);
+      }
+
+      const signWrap = body.createDiv({ cls: 'swb-signpost-wrap' });
+      signWrap.createDiv({ cls: 'swb-signpost', text: 'Я сейчас' });
+
+      const bottomCols = body.createDiv({ cls: 'swb-vbreak-bottom' });
+
+      const leftCol = bottomCols.createDiv();
+      leftCol.createDiv({ cls: 'swb-sec-label', text: 'Путевые столбы' });
+      leftCol.createDiv({ cls: 'swb-sec-sub', text: 'По каким признакам вы поймете, что двигаетесь в правильном направлении?' });
+      for (let i = 1; i <= 4; i++) {
+        leftCol.createDiv({ cls: 'swb-wooden-sign', text: data[`Столб ${i}`] || '' });
+      }
+
+      const rightCol = bottomCols.createDiv();
+      rightCol.createDiv({ cls: 'swb-sec-label', text: 'Открытия и дары' });
+      rightCol.createDiv({ cls: 'swb-sec-sub', text: 'Неожиданные открытия и подарки, которые встретятся на вашем пути' });
+      const giftsGrid = rightCol.createDiv({ cls: 'swb-vbreak-gifts' });
+      for (let i = 1; i <= 8; i++) {
+        const gCard = giftsGrid.createDiv({ cls: 'swb-vbreak-gift' });
+        gCard.createSpan({ cls: 'swb-vbreak-star', text: '✦' });
+        gCard.createSpan({ cls: 'swb-user-val', text: data[`Дар ${i}`] || '' });
+      }
+    });
+
+    // 14. Разбор цели — критерии, 16 интерактивных задач, помощники и ключи (Страницы 17–19)
+    this.registerMarkdownCodeBlockProcessor('swb-goal-breakdown', (src, el, ctx) => {
+      const lines = String(src || '').split('\n');
+      let goalName = '';
+      let criteria = '';
+      const tasks = [];
+      const helpers = [];
+      const keys = [];
+      let mode = '';
+
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i].trim();
+        if (!l || l.startsWith('//')) continue;
+        if (l.startsWith('Цель:')) { goalName = l.slice(5).trim(); mode = ''; }
+        else if (l.startsWith('Критерии:')) { criteria = l.slice(9).trim(); mode = ''; }
+        else if (/^Шаги/i.test(l)) { mode = 'tasks'; }
+        else if (/^Помощники/i.test(l)) { mode = 'helpers'; }
+        else if (/^Ключи/i.test(l)) { mode = 'keys'; }
+        else if (mode === 'tasks') {
+          const m = l.match(/^-\s*\[([ xX])\]\s*(.*)$/);
+          if (m) tasks.push({ done: m[1].toLowerCase() === 'x', text: m[2].trim(), raw: lines[i] });
+          else tasks.push({ done: false, text: l.replace(/^-\s*/, ''), raw: lines[i] });
+        } else if (mode === 'helpers') {
+          helpers.push(l.replace(/^[-*]\s*/, '').trim());
+        } else if (mode === 'keys') {
+          keys.push(l.replace(/^[-*]\s*/, '').trim());
+        }
+      }
+
+      const body = createSheet(
+        el,
+        'Разбор цели',
+        'Если же вы выбираете для себя конкретные цели, распишите их на этой странице',
+        'swb-page-gbreak'
+      );
+
+      body.createDiv({ cls: 'swb-sec-label', text: 'Моя цель' });
+      body.createDiv({ cls: 'swb-word-banner', text: goalName });
+
+      body.createDiv({ cls: 'swb-sec-label', text: 'Критерии достижения' });
+      body.createDiv({ cls: 'swb-sec-sub', text: 'Как я пойму, что цель достигнута?' });
+      renderLines(body, criteria, 3);
+
+      body.createDiv({ cls: 'swb-sec-label', text: 'Шаги и задачи по цели' });
+      const tGrid = body.createDiv({ cls: 'swb-tasks-grid' });
+      for (let i = 0; i < 16; i++) {
+        const t = tasks[i];
+        const row = tGrid.createDiv({ cls: 'swb-task-row' + (t?.done ? ' is-done' : '') });
+        const cb = row.createSpan({ cls: 'swb-task-cb', text: t?.done ? '✓' : '' });
+        row.createDiv({ cls: 'swb-line', text: t?.text || '' });
+        if (t) {
+          cb.addEventListener('click', () => {
+            const nextDone = !t.done;
+            updateBlockLine(
+              this.app, ctx, el,
+              (line) => line === t.raw,
+              (line) => line.replace(/\[[ xX]\]/, nextDone ? '[x]' : '[ ]')
+            );
+          });
+        }
+      }
+
+      const botCols = body.createDiv({ cls: 'swb-gbreak-bottom' });
+
+      const cLeft = botCols.createDiv();
+      cLeft.createDiv({ cls: 'swb-sec-label', text: 'Что мне поможет?' });
+      cLeft.createDiv({ cls: 'swb-sec-sub', text: 'Что у меня уже есть для движения к этой цели' });
+      for (let i = 0; i < 4; i++) {
+        const b = cLeft.createDiv({ cls: 'swb-gbreak-card' });
+        b.createSpan({ cls: 'swb-vbreak-star', text: '✦' });
+        b.createSpan({ cls: 'swb-user-val', text: helpers[i] || '' });
+      }
+
+      const cRight = botCols.createDiv();
+      cRight.createDiv({ cls: 'swb-sec-label', text: 'Ключи прошлого года' });
+      cRight.createDiv({ cls: 'swb-sec-sub', text: 'Какие уроки прошлого года я могу использовать' });
+      for (let i = 0; i < 4; i++) {
+        const b = cRight.createDiv({ cls: 'swb-gbreak-card' });
+        b.createSpan({ cls: 'swb-key-mini', text: '🗝️' });
+        b.createSpan({ cls: 'swb-user-val', text: keys[i] || '' });
+      }
+    });
+
+    // 15. Годовая загрузка (Страница 20)
+    this.registerMarkdownCodeBlockProcessor('swb-year-load', (src, el, ctx) => {
+      const data = parseKv(src);
+      const body = createSheet(
+        el,
+        'Годовая загрузка',
+        'Распишите в общих чертах ваши планы на год в календаре и составьте примерный прогноз сильных и слабых периодов, используя карту ритмов прошлого года',
+        'swb-page-load'
+      );
+
+      const strip = body.createDiv({ cls: 'swb-load-strip' });
+      const states = ['', 'high', 'mid', 'low'];
+      const labels = { '': 'обычно', high: 'подъём / пик', mid: 'ровный темп', low: 'отдых / спад' };
+
+      SWB_MONTHS_SHORT.forEach((mShort, idx) => {
+        const mFull = SWB_MONTHS[idx];
+        const raw = data[mFull] || '';
+        const parts = raw.split('|').map((s) => s.trim());
+        const level = states.includes(parts[0]) ? parts[0] : '';
+
+        const cell = strip.createDiv({ cls: `swb-load-cell ${level ? 'is-' + level : ''}`, text: mShort });
+        cell.setAttribute('title', `${mFull}: ${labels[level]} (кликните, чтобы изменить)`);
+        cell.addEventListener('click', () => {
+          const next = states[(states.indexOf(level) + 1) % states.length];
+          updateBlockLine(
+            this.app, ctx, el,
+            (line) => new RegExp(`^\\s*${mFull}\\s*:`, 'i').test(line),
+            (line) => {
+              const i = line.indexOf(':');
+              const arr = line.slice(i + 1).split('|').map((s) => s.trim());
+              const planText = arr.length > 1 ? arr.slice(1).join(' | ') : (states.includes(arr[0]) ? '' : arr[0]);
+              return `${mFull}: ${next} | ${planText}`;
+            }
+          );
+        });
+      });
+
+      const cal = body.createDiv({ cls: 'swb-load-cal' });
+      SWB_MONTHS.forEach((mFull) => {
+        const raw = data[mFull] || '';
+        const parts = raw.split('|').map((s) => s.trim());
+        const planText = parts.length > 1 ? parts.slice(1).join(' | ') : (states.includes(parts[0]) ? '' : parts[0]);
+
+        const cell = cal.createDiv({ cls: 'swb-cal-cell' });
+        cell.createDiv({ cls: 'swb-cal-head', text: mFull });
+        const content = cell.createDiv({ cls: 'swb-cal-body' });
+        for (const row of String(planText || '').split(/\\n|\n/)) {
+          if (row.trim()) content.createDiv({ cls: 'swb-cal-item', text: row.trim() });
+        }
+      });
+    });
+
+    // 16. Планирование периода (Страница 21)
+    this.registerMarkdownCodeBlockProcessor('swb-period-plan', (src, el, ctx) => {
+      const data = parseKv(src);
+      const body = createSheet(
+        el,
+        'Планирование периода',
+        'Здесь вы можете расписать ваш предстоящий период: основные направления, задачи, общее намерение',
+        'swb-page-period'
+      );
+
+      const topRow = body.createDiv({ cls: 'swb-period-top' });
+
+      const infoCard = topRow.createDiv({ cls: 'swb-period-info' });
+      infoCard.createDiv({ cls: 'swb-period-pill', text: 'Мой период' });
+      const f1 = infoCard.createDiv({ cls: 'swb-period-field' });
+      f1.createSpan({ text: 'Даты: ' });
+      f1.createSpan({ cls: 'swb-user-val', text: data['Даты'] || '' });
+      const f2 = infoCard.createDiv({ cls: 'swb-period-field' });
+      f2.createSpan({ text: 'Намерение на период: ' });
+      f2.createSpan({ cls: 'swb-user-val', text: data['Намерение'] || '' });
+      const f3 = infoCard.createDiv({ cls: 'swb-period-field' });
+      f3.createSpan({ text: 'Как будет называться моя новая глава: ' });
+      f3.createSpan({ cls: 'swb-user-val', text: data['Новая глава'] || '' });
+
+      const moodCard = topRow.createDiv({ cls: 'swb-period-mood' });
+      const moodUrl = resolveImgSrc(this.app, ctx.sourcePath, data['Карта вдохновения']);
+      if (moodUrl) {
+        moodCard.createEl('img', { cls: 'swb-mood-img', attr: { src: moodUrl, alt: 'Карта вдохновения' } });
+      } else {
+        moodCard.createSpan({ text: 'Карта вдохновения' });
+      }
+
+      for (let i = 1; i <= 3; i++) {
+        const raw = data[`Цель ${i}`] || '';
+        const { img, text } = splitImageAndText(raw);
+        const parts = text.split('|').map((s) => s.trim());
+        const gTitle = parts[0] || '';
+        const gSteps = parts[1] || '';
+
+        const card = body.createDiv({ cls: 'swb-period-goal' });
+        const circle = card.createDiv({ cls: 'swb-circle-photo' });
+        const url = resolveImgSrc(this.app, ctx.sourcePath, img);
+        if (url) {
+          circle.createEl('img', { cls: 'swb-photo-img', attr: { src: url, alt: `Цель ${i}` } });
+        } else {
+          circle.createSpan({ cls: 'swb-photo-hint', text: '📷' });
+        }
+
+        const gBody = card.createDiv({ cls: 'swb-period-goal-body' });
+        const gl1 = gBody.createDiv({ cls: 'swb-period-gline' });
+        gl1.createSpan({ text: 'Цель/направление: ' });
+        gl1.createSpan({ cls: 'swb-user-val', text: gTitle });
+        const gl2 = gBody.createDiv({ cls: 'swb-period-gline is-sub' });
+        gl2.createSpan({ text: 'Что мне нужно сделать, чтобы туда прийти: ' });
+        gl2.createSpan({ cls: 'swb-user-val', text: gSteps });
+      }
+
+      body.createDiv({ cls: 'swb-sec-label', text: 'Какие уроки прошлого года я использую' });
+      const lessonsGrid = body.createDiv({ cls: 'swb-period-lessons' });
+      const lLeft = lessonsGrid.createDiv();
+      const lRight = lessonsGrid.createDiv();
+      const lItems = String(data['Уроки'] || '').split(/\\n|\n/).map((s) => s.trim()).filter(Boolean);
+      renderLines(lLeft, lItems.slice(0, 4).join('\n'), 4);
+      renderLines(lRight, lItems.slice(4, 8).join('\n'), 4);
+    });
+  }
 };
