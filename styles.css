@@ -534,16 +534,16 @@
 
 .agt-monthly-toggle-wrap {
 	display: flex;
-	justify-content: flex-start;
+	width: 100%;
 }
 
 .agt-monthly-toggle-btn {
 	width: 100%;
-	max-width: 440px;
+	max-width: 100%;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding: 11px 18px;
+	padding: 12px 20px;
 	border-radius: 14px;
 	border: 1px solid rgba(146, 164, 132, 0.45) !important;
 	background: linear-gradient(135deg, rgba(146, 164, 132, 0.12), rgba(146, 164, 132, 0.04)) !important;
@@ -1033,6 +1033,17 @@
 		grid-template-columns: 1fr;
 	}
 
+	/* Безопасные отступы модального окна на телефоне */
+	.agt-modal-window {
+		margin-top: calc(env(safe-area-inset-top, 0px) + 44px) !important;
+		margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 56px) !important;
+		max-height: calc(100dvh - 100px) !important;
+	}
+
+	.agt-modal-content {
+		padding: 12px 10px 44px;
+	}
+
 	.agt-form-grid-3 {
 		grid-template-columns: 1fr;
 		gap: 10px;
@@ -1045,6 +1056,7 @@
 		justify-content: space-between;
 		align-items: center;
 		gap: 6px;
+		padding-bottom: 16px;
 	}
 
 	.agt-modal-footer-right {

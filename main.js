@@ -978,7 +978,7 @@ module.exports = class AnnualGoalsTrackerPlugin extends Plugin {
 		monthlyBtn.className = `agt-monthly-toggle-btn ${this.showMonthlySummary ? "is-open" : ""}`;
 		monthlyBtn.innerHTML = this.showMonthlySummary
 			? `<span>Скрыть сводку по месяцам и кварталам</span><span class="agt-toggle-arrow">▴</span>`
-			: `<span>Сводка по месяцам и кварталам (${yearNum})</span><span class="agt-toggle-arrow">▾</span>`;
+			: `<span>Сводка по месяцам и кварталам</span><span class="agt-toggle-arrow">▾</span>`;
 
 		summaryToggleWrap.appendChild(monthlyBtn);
 		root.appendChild(summaryToggleWrap);
@@ -1073,7 +1073,7 @@ module.exports = class AnnualGoalsTrackerPlugin extends Plugin {
 			monthlyBtn.classList.toggle("is-open", this.showMonthlySummary);
 			monthlyBtn.innerHTML = this.showMonthlySummary
 				? `<span>Скрыть сводку по месяцам и кварталам</span><span class="agt-toggle-arrow">▴</span>`
-				: `<span>Сводка по месяцам и кварталам (${yearNum})</span><span class="agt-toggle-arrow">▾</span>`;
+				: `<span>Сводка по месяцам и кварталам</span><span class="agt-toggle-arrow">▾</span>`;
 		};
 
 		root.appendChild(monthlyDrawer);
