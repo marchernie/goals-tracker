@@ -5,7 +5,7 @@
 .agt-root {
 	max-width: 1000px;
 	margin: 0 auto;
-	padding: 16px 16px 48px;
+	padding: 20px 16px 48px;
 	font-family: var(--font-interface);
 }
 
@@ -13,9 +13,9 @@
 .agt-header-row {
 	display: grid;
 	grid-template-columns: 1fr auto 1fr;
-	align-items: center;
-	gap: 10px;
-	margin-bottom: 18px;
+	align-items: baseline;
+	gap: 12px;
+	margin-bottom: 20px;
 }
 
 .agt-header-right {
@@ -25,41 +25,42 @@
 }
 
 .agt-page-title {
+	grid-column: 2;
 	text-align: center;
 	font-size: 26px !important;
 	font-weight: 700 !important;
-	line-height: 1.2 !important;
 	color: var(--text-normal);
 	margin: 0 !important;
-	padding: 0 !important;
+	line-height: 1.2 !important;
 	letter-spacing: -0.01em;
 }
 
 .agt-add-goal-btn {
-	background: rgba(140, 160, 130, 0.14) !important;
-	border: 1px solid rgba(140, 160, 130, 0.45) !important;
+	background: linear-gradient(135deg, rgba(146, 164, 132, 0.16), rgba(146, 164, 132, 0.08)) !important;
+	border: 1px solid rgba(146, 164, 132, 0.45) !important;
 	border-radius: 999px;
 	padding: 6px 15px;
 	font-size: 13px;
 	font-weight: 600;
 	line-height: 1.2;
-	color: #4f6647 !important;
+	color: #556b4d !important;
 	cursor: pointer;
 	box-shadow: none !important;
-	white-space: nowrap;
 	transition: background 0.15s ease, border-color 0.15s ease;
+	white-space: nowrap;
 }
 
 .agt-add-goal-btn:hover {
-	background: rgba(140, 160, 130, 0.24) !important;
+	background: rgba(146, 164, 132, 0.24) !important;
+	border-color: #92a484 !important;
 }
 
 /* Карточка общей сводки года */
 .agt-summary-card {
-	background: linear-gradient(180deg, rgba(140, 160, 130, 0.06) 0%, rgba(140, 160, 130, 0.015) 100%);
-	border: 1px solid rgba(140, 160, 130, 0.35);
+	background: linear-gradient(180deg, rgba(146, 164, 132, 0.09) 0%, rgba(146, 164, 132, 0.02) 100%);
+	border: 1px solid rgba(146, 164, 132, 0.35);
 	border-radius: 16px;
-	padding: 16px 20px;
+	padding: 18px 22px;
 	margin-bottom: 18px;
 	display: flex;
 	flex-direction: column;
@@ -78,13 +79,13 @@
 	display: block;
 	font-size: 12px;
 	font-weight: 600;
-	color: #5b7052;
-	margin: 0;
+	color: var(--text-muted);
+	margin-bottom: 0;
 }
 
 .agt-edit-dir-btn {
 	background: transparent !important;
-	border: 1px solid rgba(140, 160, 130, 0.35) !important;
+	border: 1px solid var(--background-modifier-border) !important;
 	border-radius: 8px;
 	width: 26px;
 	height: 26px;
@@ -93,14 +94,16 @@
 	align-items: center;
 	justify-content: center;
 	font-size: 13px;
-	color: #5b7052 !important;
+	color: var(--text-muted) !important;
 	cursor: pointer;
 	box-shadow: none !important;
-	transition: background 0.15s ease;
+	transition: border-color 0.15s ease, color 0.15s ease;
+	flex-shrink: 0;
 }
 
 .agt-edit-dir-btn:hover {
-	background: rgba(140, 160, 130, 0.14) !important;
+	border-color: #92a484 !important;
+	color: var(--text-normal) !important;
 }
 
 .agt-summary-text {
@@ -108,22 +111,10 @@
 	line-height: 1.45;
 	color: var(--text-normal);
 	cursor: pointer;
-	border-radius: 8px;
-	transition: color 0.15s ease;
 }
 
 .agt-summary-text:hover {
-	color: #4f6647;
-}
-
-.agt-direction-textarea {
-	width: 100%;
-	resize: vertical;
-	font-family: var(--font-interface);
-	font-size: 14px;
-	line-height: 1.45;
-	padding: 10px 12px;
-	border-radius: 10px;
+	color: #556b4d;
 }
 
 .agt-summary-metrics {
@@ -131,8 +122,8 @@
 	grid-template-columns: 1fr 1.2fr;
 	align-items: center;
 	gap: 16px;
-	padding-top: 12px;
-	border-top: 1px solid rgba(140, 160, 130, 0.25);
+	padding-top: 14px;
+	border-top: 1px solid rgba(146, 164, 132, 0.25);
 }
 
 .agt-metric-progress {
@@ -158,7 +149,6 @@
 	font-size: 12.5px;
 	padding: 3px 10px;
 	border-radius: 999px;
-	font-weight: 500;
 }
 
 .agt-tag-lead {
@@ -167,11 +157,11 @@
 }
 
 .agt-tag-supp {
-	background: rgba(140, 160, 130, 0.18);
+	background: rgba(146, 164, 132, 0.2);
 	color: #556b4d;
 }
 
-/* Панель фильтрации и сортировки */
+/* Панель управления: сегментированный фильтр и сортировка */
 .agt-controls-bar {
 	display: flex;
 	flex-wrap: wrap;
@@ -184,37 +174,29 @@
 .agt-segmented-filter {
 	display: inline-flex;
 	align-items: center;
-	padding: 3px;
-	border-radius: 999px;
+	padding: 4px;
 	border: 1px solid var(--background-modifier-border);
+	border-radius: 999px;
 	background: transparent;
 	gap: 2px;
-	max-width: 100%;
-	overflow-x: auto;
-	scrollbar-width: none;
-}
-
-.agt-segmented-filter::-webkit-scrollbar {
-	display: none;
 }
 
 .agt-seg-btn {
 	background: transparent !important;
 	border: none !important;
-	box-shadow: none !important;
 	border-radius: 999px;
 	padding: 6px 16px;
 	font-size: 13.5px;
 	font-weight: 500;
 	color: var(--text-normal) !important;
 	cursor: pointer;
+	box-shadow: none !important;
+	transition: background 0.15s ease, color 0.15s ease;
 	white-space: nowrap;
-	transition: background 0.18s ease, color 0.18s ease;
-	line-height: 1.2;
 }
 
-.agt-seg-btn:hover:not(.is-active) {
-	background: rgba(140, 160, 130, 0.08) !important;
+.agt-seg-btn:hover {
+	color: #556b4d !important;
 }
 
 .agt-seg-btn.is-active {
@@ -223,16 +205,14 @@
 	font-weight: 600;
 }
 
-/* Сортировка по прогрессу */
 .agt-sort-group {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
 	gap: 6px;
 }
 
 .agt-sort-label {
 	font-size: 12.5px;
-	font-weight: 500;
 	color: var(--text-muted);
 	margin-right: 2px;
 }
@@ -241,14 +221,13 @@
 	background: transparent !important;
 	border: 1px solid var(--background-modifier-border) !important;
 	border-radius: 999px;
-	width: 28px;
-	height: 28px;
+	width: 30px;
+	height: 30px;
 	padding: 0;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	font-size: 13px;
-	font-weight: 600;
 	color: var(--text-muted) !important;
 	cursor: pointer;
 	box-shadow: none !important;
@@ -256,14 +235,15 @@
 }
 
 .agt-sort-pill:hover {
-	border-color: rgba(140, 160, 130, 0.6) !important;
+	border-color: #92a484 !important;
 	color: var(--text-normal) !important;
 }
 
 .agt-sort-pill.is-active {
-	background: rgba(140, 160, 130, 0.22) !important;
-	border-color: rgba(140, 160, 130, 0.5) !important;
-	color: #465c3e !important;
+	background: #92a484 !important;
+	border-color: #92a484 !important;
+	color: #ffffff !important;
+	font-weight: 600;
 }
 
 /* Сетка и карточки целей */
@@ -277,27 +257,33 @@
 .agt-card {
 	background: transparent;
 	border: 1px solid var(--background-modifier-border);
-	border-left: 3.5px solid rgba(140, 160, 130, 0.7);
+	border-left: 4px solid #92a484;
 	border-radius: 16px;
-	padding: 18px 20px;
+	padding: 16px 20px 18px;
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
-	transition: border-color 0.15s ease;
+	gap: 10px;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.agt-card:hover {
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
 }
 
 .agt-card-type-lead {
-	border-left-color: rgba(217, 119, 87, 0.75);
+	border-left-color: #d97757;
 }
 
 .agt-card-type-supp {
-	border-left-color: rgba(140, 160, 130, 0.85);
+	border-left-color: #92a484;
 }
 
 .agt-card.is-archived {
-	opacity: 0.65;
+	opacity: 0.72;
+	border-left-color: var(--background-modifier-border);
 }
 
+/* Уровень 1: Заголовок */
 .agt-card-title {
 	margin: 0 !important;
 	padding: 0 !important;
@@ -312,19 +298,20 @@
 	color: #556b4d;
 }
 
-.agt-card-meta {
+/* Уровень 2: Период отдельной строкой */
+.agt-card-period-row {
+	font-size: 12.5px;
+	font-weight: 500;
+	color: var(--text-muted);
+	line-height: 1.35;
+}
+
+/* Уровень 3: Все теги в отдельной строке */
+.agt-card-tags-row {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 6px;
-}
-
-.agt-meta-period {
-	font-size: 12.5px;
-	font-weight: 500;
-	color: var(--text-muted);
-	background: transparent;
-	padding: 2px 4px 2px 0;
 }
 
 .agt-status-pill {
@@ -340,7 +327,7 @@
 }
 
 .agt-status-выполнена {
-	background: rgba(140, 160, 130, 0.22);
+	background: rgba(146, 164, 132, 0.24);
 	color: #4a6342;
 }
 
@@ -355,8 +342,8 @@
 	font-weight: 600;
 	padding: 3px 10px;
 	border-radius: 999px;
-	background: rgba(168, 130, 200, 0.14);
-	color: #6f4c91;
+	background: rgba(139, 115, 185, 0.13);
+	color: #6b5299;
 }
 
 /* Критерии достижения */
@@ -364,20 +351,21 @@
 	font-size: 13px;
 	line-height: 1.45;
 	color: var(--text-normal);
-	background: rgba(140, 160, 130, 0.04);
-	border: 1px solid rgba(140, 160, 130, 0.25);
+	background: transparent;
+	border: 1px solid var(--background-modifier-border);
 	padding: 10px 12px;
 	border-radius: 10px;
+	margin-top: 2px;
 }
 
 .agt-label {
-	color: #556b4d;
+	color: var(--text-muted);
 	font-weight: 600;
 }
 
 /* Прогресс и плашка минимума 80% */
 .agt-progress-wrap {
-	margin-top: auto;
+	margin-top: 2px;
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
@@ -391,21 +379,21 @@
 }
 
 .agt-progress-info strong {
-	color: #4a6342;
+	color: var(--text-normal);
 }
 
 .agt-progress-bar {
 	position: relative;
 	width: 100%;
 	height: 8px;
-	background: rgba(140, 160, 130, 0.18);
+	background: var(--background-modifier-border);
 	border-radius: 999px;
 	overflow: visible !important;
 }
 
 .agt-progress-fill {
 	height: 100%;
-	background: #8ca082;
+	background: #92a484;
 	border-radius: 999px;
 	transition: width 0.2s ease;
 }
@@ -421,41 +409,46 @@
 	z-index: 2;
 }
 
-/* Кнопка раскрытия задач и итогов под линией прогресса */
+/* Кнопка раскрытия задач под линией прогресса */
 .agt-details-toggle-btn {
 	width: 100%;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding: 7px 12px;
+	padding: 8px 12px;
 	margin-top: 2px;
 	border-radius: 10px;
-	border: 1px solid rgba(140, 160, 130, 0.32) !important;
-	background: rgba(140, 160, 130, 0.05) !important;
-	color: #4f6647 !important;
+	border: 1px solid var(--background-modifier-border) !important;
+	background: transparent !important;
+	color: var(--text-muted) !important;
 	font-size: 12.5px;
-	font-weight: 600;
+	font-weight: 500;
 	cursor: pointer;
 	box-shadow: none !important;
-	transition: background 0.15s ease, border-color 0.15s ease;
+	transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .agt-details-toggle-btn:hover {
-	background: rgba(140, 160, 130, 0.13) !important;
-	border-color: rgba(140, 160, 130, 0.55) !important;
+	border-color: #92a484 !important;
+	color: var(--text-normal) !important;
+}
+
+.agt-details-toggle-btn.is-open {
+	border-color: rgba(146, 164, 132, 0.5) !important;
+	color: #556b4d !important;
 }
 
 .agt-toggle-arrow {
-	font-size: 13px;
+	font-size: 12px;
 	line-height: 1;
 }
 
-/* Раскрывающийся блок задач и итогов */
+/* Раскрывающийся список задач и блок итогов */
 .agt-tasks-drawer {
 	display: none;
 	flex-direction: column;
 	gap: 8px;
-	padding-top: 8px;
+	padding-top: 10px;
 }
 
 .agt-tasks-drawer.is-open {
@@ -473,14 +466,14 @@
 }
 
 .agt-task-row:hover .agt-task-check {
-	border-color: #8ca082;
+	border-color: #92a484;
 }
 
 .agt-task-check {
 	width: 16px;
 	height: 16px;
 	border-radius: 50%;
-	border: 1.5px solid rgba(140, 160, 130, 0.6);
+	border: 1.5px solid var(--background-modifier-border);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -492,8 +485,8 @@
 }
 
 .agt-task-row.is-done .agt-task-check {
-	background: #8ca082;
-	border-color: #8ca082;
+	background: #92a484;
+	border-color: #92a484;
 }
 
 .agt-task-row.is-done .agt-task-text {
@@ -503,13 +496,12 @@
 
 .agt-task-date-badge {
 	margin-left: auto;
-	flex-shrink: 0;
 	font-size: 11px;
-	font-weight: 500;
-	color: #5b7052;
-	background: rgba(140, 160, 130, 0.14);
-	padding: 1px 7px;
-	border-radius: 999px;
+	color: var(--text-muted);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	padding: 1px 6px;
+	flex-shrink: 0;
 }
 
 .agt-no-tasks {
@@ -517,13 +509,10 @@
 	color: var(--text-muted);
 }
 
-/* Блок «Что сделано за год» и «Анализ» */
 .agt-reflection-box {
 	margin-top: 4px;
-	padding: 10px 12px;
-	border-radius: 10px;
-	border: 1px dashed rgba(140, 160, 130, 0.4);
-	background: rgba(140, 160, 130, 0.04);
+	padding-top: 10px;
+	border-top: 1px dashed var(--background-modifier-border);
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
@@ -536,52 +525,52 @@
 	font-style: italic;
 }
 
-/* Разделительная линия и кнопка сводки по месяцам */
+/* Разделитель и сводка по месяцам и кварталам */
 .agt-section-divider {
-	border: none !important;
-	border-top: 1px solid rgba(140, 160, 130, 0.32) !important;
-	margin: 28px 0 18px !important;
+	border: none;
+	border-top: 1px solid var(--background-modifier-border);
+	margin: 28px 0 18px;
 }
 
 .agt-monthly-toggle-wrap {
 	display: flex;
-	justify-content: center;
-	margin-bottom: 16px;
+	justify-content: flex-start;
 }
 
 .agt-monthly-toggle-btn {
 	width: 100%;
+	max-width: 440px;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	padding: 11px 18px;
 	border-radius: 14px;
-	border: 1px solid rgba(140, 160, 130, 0.42) !important;
-	background: linear-gradient(180deg, rgba(140, 160, 130, 0.08) 0%, rgba(140, 160, 130, 0.02) 100%) !important;
-	color: #4f6647 !important;
-	font-size: 14px;
-	font-weight: 650;
+	border: 1px solid rgba(146, 164, 132, 0.45) !important;
+	background: linear-gradient(135deg, rgba(146, 164, 132, 0.12), rgba(146, 164, 132, 0.04)) !important;
+	color: #556b4d !important;
+	font-size: 13.5px;
+	font-weight: 600;
 	cursor: pointer;
 	box-shadow: none !important;
-	transition: background 0.15s ease, border-color 0.15s ease;
+	transition: all 0.15s ease;
 }
 
 .agt-monthly-toggle-btn:hover {
-	background: rgba(140, 160, 130, 0.15) !important;
-	border-color: rgba(140, 160, 130, 0.65) !important;
+	border-color: #92a484 !important;
+	background: rgba(146, 164, 132, 0.18) !important;
 }
 
 .agt-monthly-drawer {
 	display: none;
 	flex-direction: column;
 	gap: 18px;
+	margin-top: 18px;
 }
 
 .agt-monthly-drawer.is-open {
 	display: flex;
 }
 
-/* Сетка кварталов Q1–Q4 */
 .agt-quarters-grid {
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
@@ -589,33 +578,32 @@
 }
 
 .agt-quarter-card {
-	background: transparent;
 	border: 1px solid var(--background-modifier-border);
 	border-radius: 14px;
-	padding: 12px 16px;
+	padding: 12px 14px;
 	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 8px;
+	flex-direction: column;
+	gap: 4px;
+	opacity: 0.72;
 }
 
 .agt-quarter-card.has-activity {
-	border-color: rgba(140, 160, 130, 0.45);
-	background: rgba(140, 160, 130, 0.04);
+	opacity: 1;
+	border-color: rgba(146, 164, 132, 0.45);
+	background: rgba(146, 164, 132, 0.05);
 }
 
 .agt-quarter-title {
-	font-size: 15px;
+	font-size: 14px;
 	font-weight: 700;
-	color: #4f6647;
+	color: #556b4d;
 }
 
 .agt-quarter-stats {
 	display: flex;
 	flex-direction: column;
-	align-items: flex-end;
 	gap: 2px;
-	font-size: 12px;
+	font-size: 12.5px;
 	color: var(--text-muted);
 }
 
@@ -623,16 +611,13 @@
 	color: var(--text-normal);
 }
 
-/* Сетка 12 месяцев */
 .agt-months-grid {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 14px;
-	align-items: stretch;
 }
 
 .agt-month-card {
-	background: transparent;
 	border: 1px solid var(--background-modifier-border);
 	border-radius: 14px;
 	padding: 14px 16px;
@@ -641,17 +626,20 @@
 	gap: 10px;
 }
 
+.agt-month-card.is-empty {
+	opacity: 0.65;
+}
+
 .agt-month-card.has-items {
-	border-color: rgba(140, 160, 130, 0.45);
-	background: rgba(140, 160, 130, 0.025);
+	border-color: rgba(146, 164, 132, 0.45);
 }
 
 .agt-month-header {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding-bottom: 8px;
-	border-bottom: 1px solid rgba(140, 160, 130, 0.2);
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--background-modifier-border);
 }
 
 .agt-month-name {
@@ -665,12 +653,12 @@
 	font-weight: 600;
 	padding: 2px 8px;
 	border-radius: 999px;
-	background: rgba(140, 160, 130, 0.16);
-	color: #4f6647;
+	background: rgba(146, 164, 132, 0.18);
+	color: #556b4d;
 }
 
 .agt-month-empty {
-	font-size: 12.5px;
+	font-size: 12px;
 	color: var(--text-muted);
 	font-style: italic;
 }
@@ -684,11 +672,10 @@
 .agt-month-goal-badge {
 	font-size: 12px;
 	font-weight: 600;
-	padding: 5px 10px;
+	padding: 5px 9px;
 	border-radius: 8px;
-	background: rgba(140, 160, 130, 0.18);
-	color: #445c3c;
-	line-height: 1.35;
+	background: rgba(146, 164, 132, 0.2);
+	color: #4a6342;
 }
 
 .agt-month-task-item {
@@ -703,8 +690,8 @@
 	width: 7px;
 	height: 7px;
 	border-radius: 50%;
-	flex-shrink: 0;
 	margin-top: 5px;
+	flex-shrink: 0;
 }
 
 .agt-month-task-dot.is-lead {
@@ -712,7 +699,7 @@
 }
 
 .agt-month-task-dot.is-supp {
-	background: #8ca082;
+	background: #92a484;
 }
 
 .agt-month-task-body {
@@ -723,28 +710,27 @@
 
 .agt-month-task-text {
 	color: var(--text-normal);
-	font-weight: 500;
 }
 
 .agt-month-task-goal {
-	font-size: 11.5px;
+	font-size: 11px;
 	color: var(--text-muted);
 }
 
 .agt-undated-note {
-	font-size: 12.5px;
+	font-size: 12px;
 	color: var(--text-muted);
-	padding: 10px 14px;
+	text-align: center;
+	padding: 8px 12px;
 	border-radius: 10px;
-	border: 1px dashed rgba(140, 160, 130, 0.4);
-	background: rgba(140, 160, 130, 0.03);
+	border: 1px dashed var(--background-modifier-border);
 }
 
-/* Единый шалфейный стиль модальных окон */
+/* Модальные окна */
 .agt-modal-window {
-	width: min(560px, 92vw) !important;
-	border-radius: 18px !important;
-	border: 1px solid rgba(140, 160, 130, 0.4) !important;
+	max-width: 560px !important;
+	width: 92vw !important;
+	border-radius: 16px !important;
 }
 
 .agt-modal-content {
@@ -755,7 +741,7 @@
 }
 
 .agt-modal-heading {
-	margin: 0 !important;
+	margin: 0 0 4px 0 !important;
 	font-size: 20px !important;
 	font-weight: 700 !important;
 	color: var(--text-normal);
@@ -771,7 +757,7 @@
 .agt-form-label {
 	font-size: 12.5px;
 	font-weight: 600;
-	color: #556b4d;
+	color: var(--text-muted);
 }
 
 .agt-form-input,
@@ -779,20 +765,18 @@
 .agt-form-textarea {
 	width: 100% !important;
 	box-sizing: border-box;
-	background: rgba(140, 160, 130, 0.04) !important;
-	border: 1px solid rgba(140, 160, 130, 0.35) !important;
+	background: transparent !important;
+	border: 1px solid var(--background-modifier-border) !important;
 	border-radius: 10px !important;
 	padding: 8px 12px !important;
 	font-size: 13.5px !important;
 	color: var(--text-normal) !important;
-	font-family: var(--font-interface);
-	transition: border-color 0.15s ease, background 0.15s ease;
+	box-shadow: none !important;
+	transition: border-color 0.15s ease;
 }
 
 .agt-form-select {
-	height: 36px !important;
-	padding: 0 10px !important;
-	cursor: pointer;
+	height: 38px !important;
 }
 
 .agt-form-textarea {
@@ -803,9 +787,8 @@
 .agt-form-input:focus,
 .agt-form-select:focus,
 .agt-form-textarea:focus {
+	border-color: #92a484 !important;
 	outline: none !important;
-	border-color: #8ca082 !important;
-	background: rgba(140, 160, 130, 0.08) !important;
 }
 
 .agt-form-grid-3 {
@@ -819,13 +802,13 @@
 	flex-direction: column;
 	gap: 10px;
 	padding-top: 12px;
-	border-top: 1px solid rgba(140, 160, 130, 0.25);
+	border-top: 1px solid var(--background-modifier-border);
 }
 
 .agt-form-section-title {
-	font-size: 14px;
+	font-size: 13.5px;
 	font-weight: 650;
-	color: #4f6647;
+	color: var(--text-normal);
 }
 
 .agt-modal-subtasks-list {
@@ -843,44 +826,47 @@
 .agt-modal-cb {
 	width: 16px;
 	height: 16px;
-	accent-color: #8ca082;
+	accent-color: #92a484;
 	cursor: pointer;
 	flex-shrink: 0;
 }
 
 .agt-modal-del-task-btn {
-	flex-shrink: 0;
-	width: 30px;
-	height: 30px;
-	border-radius: 8px;
-	border: 1px solid rgba(140, 160, 130, 0.3) !important;
 	background: transparent !important;
-	color: var(--text-muted) !important;
-	box-shadow: none !important;
-	cursor: pointer;
+	border: 1px solid var(--background-modifier-border) !important;
+	border-radius: 8px;
+	width: 32px;
+	height: 36px;
 	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-muted) !important;
+	cursor: pointer;
+	box-shadow: none !important;
+	flex-shrink: 0;
 }
 
 .agt-modal-del-task-btn:hover {
+	border-color: #c9302c !important;
 	color: #c9302c !important;
-	border-color: rgba(217, 83, 79, 0.4) !important;
 }
 
 .agt-modal-add-task-btn {
 	align-self: flex-start;
-	background: rgba(140, 160, 130, 0.12) !important;
-	border: 1px solid rgba(140, 160, 130, 0.38) !important;
+	background: transparent !important;
+	border: 1px dashed rgba(146, 164, 132, 0.65) !important;
 	border-radius: 999px;
-	padding: 5px 14px;
+	padding: 6px 14px;
 	font-size: 12.5px;
-	font-weight: 600;
-	color: #4f6647 !important;
+	font-weight: 500;
+	color: #556b4d !important;
 	cursor: pointer;
 	box-shadow: none !important;
 }
 
 .agt-modal-add-task-btn:hover {
-	background: rgba(140, 160, 130, 0.22) !important;
+	background: rgba(146, 164, 132, 0.12) !important;
 }
 
 .agt-modal-footer {
@@ -888,13 +874,14 @@
 	justify-content: space-between;
 	align-items: center;
 	gap: 8px;
-	margin-top: 8px;
 	padding-top: 14px;
-	border-top: 1px solid rgba(140, 160, 130, 0.25);
+	margin-top: 4px;
+	border-top: 1px solid var(--background-modifier-border);
 }
 
 .agt-modal-footer-right {
 	display: flex;
+	align-items: center;
 	gap: 8px;
 	margin-left: auto;
 }
@@ -902,41 +889,48 @@
 .agt-btn-primary {
 	background: #92a484 !important;
 	color: #ffffff !important;
-	border: none !important;
-	border-radius: 999px !important;
-	padding: 7px 18px !important;
-	font-size: 13px !important;
-	font-weight: 600 !important;
+	border: 1px solid #92a484 !important;
+	border-radius: 999px;
+	padding: 7px 18px;
+	font-size: 13px;
+	font-weight: 600;
 	cursor: pointer;
 	box-shadow: none !important;
+	white-space: nowrap;
 }
 
 .agt-btn-primary:hover {
-	background: #819473 !important;
+	background: #7f9271 !important;
 }
 
 .agt-btn-secondary {
 	background: transparent !important;
-	border: 1px solid var(--background-modifier-border) !important;
 	color: var(--text-normal) !important;
-	border-radius: 999px !important;
-	padding: 7px 16px !important;
-	font-size: 13px !important;
-	font-weight: 500 !important;
+	border: 1px solid var(--background-modifier-border) !important;
+	border-radius: 999px;
+	padding: 7px 16px;
+	font-size: 13px;
+	font-weight: 500;
 	cursor: pointer;
 	box-shadow: none !important;
+	white-space: nowrap;
+}
+
+.agt-btn-secondary:hover {
+	border-color: var(--text-muted) !important;
 }
 
 .agt-btn-danger {
-	background: rgba(217, 83, 79, 0.12) !important;
+	background: rgba(217, 83, 79, 0.1) !important;
 	color: #c9302c !important;
 	border: 1px solid rgba(217, 83, 79, 0.3) !important;
-	border-radius: 999px !important;
-	padding: 7px 16px !important;
-	font-size: 13px !important;
-	font-weight: 500 !important;
+	border-radius: 999px;
+	padding: 7px 14px;
+	font-size: 13px;
+	font-weight: 500;
 	cursor: pointer;
 	box-shadow: none !important;
+	white-space: nowrap;
 }
 
 .agt-empty {
@@ -945,47 +939,44 @@
 	padding: 32px;
 }
 
-/* Адаптация под планшеты и мобильный экран */
+/* Планшеты */
 @media (max-width: 820px) {
 	.agt-months-grid {
 		grid-template-columns: repeat(2, 1fr);
 	}
 }
 
+/* Мобильная адаптация */
 @media (max-width: 680px) {
 	.agt-root {
-		padding: 12px 10px 36px;
+		padding: 36px 14px 88px;
 	}
 
 	.agt-header-row {
 		display: flex;
-		flex-direction: column;
+		flex-direction: row;
+		justify-content: space-between;
 		align-items: center;
 		gap: 10px;
-		margin-bottom: 16px;
+		margin-bottom: 18px;
 	}
 
 	.agt-header-side:first-child {
 		display: none;
 	}
 
-	.agt-header-right {
-		width: 100%;
-		justify-content: center;
+	.agt-page-title {
+		text-align: left;
+		font-size: 21px !important;
 	}
 
 	.agt-add-goal-btn {
-		width: 100%;
-		max-width: 260px;
-		text-align: center;
-	}
-
-	.agt-page-title {
-		font-size: 22px !important;
+		padding: 8px 14px;
+		font-size: 13px;
 	}
 
 	.agt-summary-card {
-		padding: 14px 16px;
+		padding: 16px;
 	}
 
 	.agt-summary-metrics {
@@ -1000,14 +991,15 @@
 	}
 
 	.agt-segmented-filter {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
 		width: 100%;
-		justify-content: space-between;
+		padding: 3px;
 	}
 
 	.agt-seg-btn {
-		flex: 1;
-		padding: 6px 8px;
-		font-size: 12.5px;
+		padding: 8px 4px;
+		font-size: 12px;
 		text-align: center;
 	}
 
@@ -1024,6 +1016,15 @@
 		padding: 16px;
 	}
 
+	.agt-details-toggle-btn {
+		padding: 10px 12px;
+	}
+
+	.agt-monthly-toggle-btn {
+		padding: 13px 16px;
+		max-width: 100%;
+	}
+
 	.agt-quarters-grid {
 		grid-template-columns: repeat(2, 1fr);
 	}
@@ -1034,19 +1035,29 @@
 
 	.agt-form-grid-3 {
 		grid-template-columns: 1fr;
+		gap: 10px;
 	}
 
+	/* Кнопки в модальном окне в ряд на мобильном */
 	.agt-modal-footer {
-		flex-direction: column;
-		align-items: stretch;
+		flex-direction: row;
+		flex-wrap: nowrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 6px;
 	}
 
 	.agt-modal-footer-right {
-		margin-left: 0;
-		flex-direction: column;
+		flex-direction: row;
+		margin-left: auto;
+		gap: 6px;
 	}
 
-	.agt-modal-footer button {
-		width: 100%;
+	.agt-modal-footer .agt-btn-danger,
+	.agt-modal-footer .agt-btn-secondary,
+	.agt-modal-footer .agt-btn-primary {
+		width: auto;
+		padding: 8px 12px;
+		font-size: 12.5px;
 	}
 }

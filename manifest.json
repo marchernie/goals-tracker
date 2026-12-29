@@ -1,9 +1,9 @@
 {
 	"id": "goals-tracker",
 	"name": "🏆 Goals Tracker",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.4.0",
-	"description": "Визуальный дашборд годовых целей с аналитикой по месяцам и кварталам.",
+	"description": "Плагин для Obsidian, превращающий заметку с целями в интерактивный дашборд: сводка целей, фильтры, итоги и аналитика по месяцам.",
 	"author": "marchernie",
 	"isDesktopOnly": false
 }

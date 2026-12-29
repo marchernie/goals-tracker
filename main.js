@@ -214,7 +214,7 @@ class GoalModal extends Modal {
 
 		if (this.isEdit && this.onDelete) {
 			const deleteBtn = footer.createEl("button", {
-				text: "Удалить цель",
+				text: "Удалить",
 				cls: "agt-btn-danger",
 			});
 			deleteBtn.onclick = () => {
@@ -231,7 +231,7 @@ class GoalModal extends Modal {
 		cancelBtn.onclick = () => this.close();
 
 		const saveBtn = rightGroup.createEl("button", {
-			text: this.isEdit ? "Сохранить" : "Создать цель",
+			text: this.isEdit ? "Сохранить" : "Создать",
 			cls: "agt-btn-primary",
 		});
 		saveBtn.onclick = () => {
@@ -769,6 +769,7 @@ module.exports = class AnnualGoalsTrackerPlugin extends Plugin {
 					goal.status === "в архиве" ? "is-archived" : ""
 				}`;
 
+				// Уровень 1: Заголовок цели
 				const titleEl = document.createElement("h3");
 				titleEl.className = "agt-card-title";
 				titleEl.textContent = goal.title;
@@ -801,33 +802,35 @@ module.exports = class AnnualGoalsTrackerPlugin extends Plugin {
 				};
 				card.appendChild(titleEl);
 
-				const metaRow = document.createElement("div");
-				metaRow.className = "agt-card-meta";
-
+				// Уровень 2: Период отдельной строкой
 				if (goal.period) {
-					const periodEl = document.createElement("span");
-					periodEl.className = "agt-meta-period";
-					periodEl.textContent = `📅 ${goal.period}`;
-					metaRow.appendChild(periodEl);
+					const periodRow = document.createElement("div");
+					periodRow.className = "agt-card-period-row";
+					periodRow.textContent = `📅 ${goal.period}`;
+					card.appendChild(periodRow);
 				}
+
+				// Уровень 3: Все теги в отдельной строке (тип, статус, пакет акций)
+				const tagsRow = document.createElement("div");
+				tagsRow.className = "agt-card-tags-row";
 
 				const typeEl = document.createElement("span");
 				typeEl.className = goal.type === "ведущая" ? "agt-tag-lead" : "agt-tag-supp";
 				typeEl.textContent = goal.type;
-				metaRow.appendChild(typeEl);
+				tagsRow.appendChild(typeEl);
 
 				const statusEl = document.createElement("span");
 				statusEl.className = `agt-status-pill agt-status-${goal.status.replace(/\s+/g, "-")}`;
 				statusEl.textContent = goal.status;
-				metaRow.appendChild(statusEl);
+				tagsRow.appendChild(statusEl);
 
 				const equityEl = document.createElement("span");
 				equityEl.className = "agt-equity-pill";
 				equityEl.title = "Пакет акций: насколько достижение зависит от вас";
 				equityEl.textContent = `Акции: ${goal.equity}%`;
-				metaRow.appendChild(equityEl);
+				tagsRow.appendChild(equityEl);
 
-				card.appendChild(metaRow);
+				card.appendChild(tagsRow);
 
 				if (goal.criteria) {
 					const criteriaEl = document.createElement("div");
