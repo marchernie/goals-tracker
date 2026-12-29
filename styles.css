@@ -1,0 +1,1052 @@
+.agt-hidden-preview {
+	display: none !important;
+}
+
+.agt-root {
+	max-width: 1000px;
+	margin: 0 auto;
+	padding: 16px 16px 48px;
+	font-family: var(--font-interface);
+}
+
+/* Шапка страницы */
+.agt-header-row {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 18px;
+}
+
+.agt-header-right {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+}
+
+.agt-page-title {
+	text-align: center;
+	font-size: 26px !important;
+	font-weight: 700 !important;
+	line-height: 1.2 !important;
+	color: var(--text-normal);
+	margin: 0 !important;
+	padding: 0 !important;
+	letter-spacing: -0.01em;
+}
+
+.agt-add-goal-btn {
+	background: rgba(140, 160, 130, 0.14) !important;
+	border: 1px solid rgba(140, 160, 130, 0.45) !important;
+	border-radius: 999px;
+	padding: 6px 15px;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: #4f6647 !important;
+	cursor: pointer;
+	box-shadow: none !important;
+	white-space: nowrap;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.agt-add-goal-btn:hover {
+	background: rgba(140, 160, 130, 0.24) !important;
+}
+
+/* Карточка общей сводки года */
+.agt-summary-card {
+	background: linear-gradient(180deg, rgba(140, 160, 130, 0.06) 0%, rgba(140, 160, 130, 0.015) 100%);
+	border: 1px solid rgba(140, 160, 130, 0.35);
+	border-radius: 16px;
+	padding: 16px 20px;
+	margin-bottom: 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.agt-summary-dir-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 4px;
+}
+
+.agt-summary-label {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	color: #5b7052;
+	margin: 0;
+}
+
+.agt-edit-dir-btn {
+	background: transparent !important;
+	border: 1px solid rgba(140, 160, 130, 0.35) !important;
+	border-radius: 8px;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	color: #5b7052 !important;
+	cursor: pointer;
+	box-shadow: none !important;
+	transition: background 0.15s ease;
+}
+
+.agt-edit-dir-btn:hover {
+	background: rgba(140, 160, 130, 0.14) !important;
+}
+
+.agt-summary-text {
+	font-size: 14.5px;
+	line-height: 1.45;
+	color: var(--text-normal);
+	cursor: pointer;
+	border-radius: 8px;
+	transition: color 0.15s ease;
+}
+
+.agt-summary-text:hover {
+	color: #4f6647;
+}
+
+.agt-direction-textarea {
+	width: 100%;
+	resize: vertical;
+	font-family: var(--font-interface);
+	font-size: 14px;
+	line-height: 1.45;
+	padding: 10px 12px;
+	border-radius: 10px;
+}
+
+.agt-summary-metrics {
+	display: grid;
+	grid-template-columns: 1fr 1.2fr;
+	align-items: center;
+	gap: 16px;
+	padding-top: 12px;
+	border-top: 1px solid rgba(140, 160, 130, 0.25);
+}
+
+.agt-metric-progress {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 6px;
+}
+
+.agt-progress-bar-wide {
+	height: 11px !important;
+}
+
+.agt-metric-types {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 6px;
+}
+
+.agt-tag-lead,
+.agt-tag-supp {
+	font-size: 12.5px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-weight: 500;
+}
+
+.agt-tag-lead {
+	background: rgba(217, 119, 87, 0.14);
+	color: #b85635;
+}
+
+.agt-tag-supp {
+	background: rgba(140, 160, 130, 0.18);
+	color: #556b4d;
+}
+
+/* Панель фильтрации и сортировки */
+.agt-controls-bar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 18px;
+}
+
+.agt-segmented-filter {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px;
+	border-radius: 999px;
+	border: 1px solid var(--background-modifier-border);
+	background: transparent;
+	gap: 2px;
+	max-width: 100%;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.agt-segmented-filter::-webkit-scrollbar {
+	display: none;
+}
+
+.agt-seg-btn {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	border-radius: 999px;
+	padding: 6px 16px;
+	font-size: 13.5px;
+	font-weight: 500;
+	color: var(--text-normal) !important;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 0.18s ease, color 0.18s ease;
+	line-height: 1.2;
+}
+
+.agt-seg-btn:hover:not(.is-active) {
+	background: rgba(140, 160, 130, 0.08) !important;
+}
+
+.agt-seg-btn.is-active {
+	background: #92a484 !important;
+	color: #ffffff !important;
+	font-weight: 600;
+}
+
+/* Сортировка по прогрессу */
+.agt-sort-group {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.agt-sort-label {
+	font-size: 12.5px;
+	font-weight: 500;
+	color: var(--text-muted);
+	margin-right: 2px;
+}
+
+.agt-sort-pill {
+	background: transparent !important;
+	border: 1px solid var(--background-modifier-border) !important;
+	border-radius: 999px;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-muted) !important;
+	cursor: pointer;
+	box-shadow: none !important;
+	transition: all 0.15s ease;
+}
+
+.agt-sort-pill:hover {
+	border-color: rgba(140, 160, 130, 0.6) !important;
+	color: var(--text-normal) !important;
+}
+
+.agt-sort-pill.is-active {
+	background: rgba(140, 160, 130, 0.22) !important;
+	border-color: rgba(140, 160, 130, 0.5) !important;
+	color: #465c3e !important;
+}
+
+/* Сетка и карточки целей */
+.agt-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+	gap: 18px;
+	align-items: start;
+}
+
+.agt-card {
+	background: transparent;
+	border: 1px solid var(--background-modifier-border);
+	border-left: 3.5px solid rgba(140, 160, 130, 0.7);
+	border-radius: 16px;
+	padding: 18px 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	transition: border-color 0.15s ease;
+}
+
+.agt-card-type-lead {
+	border-left-color: rgba(217, 119, 87, 0.75);
+}
+
+.agt-card-type-supp {
+	border-left-color: rgba(140, 160, 130, 0.85);
+}
+
+.agt-card.is-archived {
+	opacity: 0.65;
+}
+
+.agt-card-title {
+	margin: 0 !important;
+	padding: 0 !important;
+	font-size: 17px !important;
+	font-weight: 650 !important;
+	line-height: 1.35 !important;
+	cursor: pointer;
+	transition: color 0.15s ease;
+}
+
+.agt-card-title:hover {
+	color: #556b4d;
+}
+
+.agt-card-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.agt-meta-period {
+	font-size: 12.5px;
+	font-weight: 500;
+	color: var(--text-muted);
+	background: transparent;
+	padding: 2px 4px 2px 0;
+}
+
+.agt-status-pill {
+	font-size: 12px;
+	font-weight: 500;
+	padding: 3px 10px;
+	border-radius: 999px;
+}
+
+.agt-status-активная {
+	background: rgba(91, 141, 239, 0.14);
+	color: #3b6ec9;
+}
+
+.agt-status-выполнена {
+	background: rgba(140, 160, 130, 0.22);
+	color: #4a6342;
+}
+
+.agt-status-в-архиве {
+	background: transparent;
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+}
+
+.agt-equity-pill {
+	font-size: 12px;
+	font-weight: 600;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: rgba(168, 130, 200, 0.14);
+	color: #6f4c91;
+}
+
+/* Критерии достижения */
+.agt-criteria {
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--text-normal);
+	background: rgba(140, 160, 130, 0.04);
+	border: 1px solid rgba(140, 160, 130, 0.25);
+	padding: 10px 12px;
+	border-radius: 10px;
+}
+
+.agt-label {
+	color: #556b4d;
+	font-weight: 600;
+}
+
+/* Прогресс и плашка минимума 80% */
+.agt-progress-wrap {
+	margin-top: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.agt-progress-info {
+	display: flex;
+	justify-content: space-between;
+	font-size: 12.5px;
+	color: var(--text-muted);
+}
+
+.agt-progress-info strong {
+	color: #4a6342;
+}
+
+.agt-progress-bar {
+	position: relative;
+	width: 100%;
+	height: 8px;
+	background: rgba(140, 160, 130, 0.18);
+	border-radius: 999px;
+	overflow: visible !important;
+}
+
+.agt-progress-fill {
+	height: 100%;
+	background: #8ca082;
+	border-radius: 999px;
+	transition: width 0.2s ease;
+}
+
+.agt-progress-min-marker {
+	position: absolute;
+	left: 80%;
+	top: -3px;
+	bottom: -3px;
+	width: 2px;
+	background: #c85a32;
+	border-radius: 2px;
+	z-index: 2;
+}
+
+/* Кнопка раскрытия задач и итогов под линией прогресса */
+.agt-details-toggle-btn {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 7px 12px;
+	margin-top: 2px;
+	border-radius: 10px;
+	border: 1px solid rgba(140, 160, 130, 0.32) !important;
+	background: rgba(140, 160, 130, 0.05) !important;
+	color: #4f6647 !important;
+	font-size: 12.5px;
+	font-weight: 600;
+	cursor: pointer;
+	box-shadow: none !important;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.agt-details-toggle-btn:hover {
+	background: rgba(140, 160, 130, 0.13) !important;
+	border-color: rgba(140, 160, 130, 0.55) !important;
+}
+
+.agt-toggle-arrow {
+	font-size: 13px;
+	line-height: 1;
+}
+
+/* Раскрывающийся блок задач и итогов */
+.agt-tasks-drawer {
+	display: none;
+	flex-direction: column;
+	gap: 8px;
+	padding-top: 8px;
+}
+
+.agt-tasks-drawer.is-open {
+	display: flex;
+}
+
+.agt-task-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	font-size: 13px;
+	line-height: 1.4;
+	cursor: pointer;
+	user-select: none;
+}
+
+.agt-task-row:hover .agt-task-check {
+	border-color: #8ca082;
+}
+
+.agt-task-check {
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	border: 1.5px solid rgba(140, 160, 130, 0.6);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 10px;
+	flex-shrink: 0;
+	margin-top: 2px;
+	color: #ffffff;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.agt-task-row.is-done .agt-task-check {
+	background: #8ca082;
+	border-color: #8ca082;
+}
+
+.agt-task-row.is-done .agt-task-text {
+	text-decoration: line-through;
+	color: var(--text-muted);
+}
+
+.agt-task-date-badge {
+	margin-left: auto;
+	flex-shrink: 0;
+	font-size: 11px;
+	font-weight: 500;
+	color: #5b7052;
+	background: rgba(140, 160, 130, 0.14);
+	padding: 1px 7px;
+	border-radius: 999px;
+}
+
+.agt-no-tasks {
+	font-size: 12.5px;
+	color: var(--text-muted);
+}
+
+/* Блок «Что сделано за год» и «Анализ» */
+.agt-reflection-box {
+	margin-top: 4px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	border: 1px dashed rgba(140, 160, 130, 0.4);
+	background: rgba(140, 160, 130, 0.04);
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+
+.agt-placeholder-muted {
+	color: var(--text-muted);
+	font-style: italic;
+}
+
+/* Разделительная линия и кнопка сводки по месяцам */
+.agt-section-divider {
+	border: none !important;
+	border-top: 1px solid rgba(140, 160, 130, 0.32) !important;
+	margin: 28px 0 18px !important;
+}
+
+.agt-monthly-toggle-wrap {
+	display: flex;
+	justify-content: center;
+	margin-bottom: 16px;
+}
+
+.agt-monthly-toggle-btn {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 11px 18px;
+	border-radius: 14px;
+	border: 1px solid rgba(140, 160, 130, 0.42) !important;
+	background: linear-gradient(180deg, rgba(140, 160, 130, 0.08) 0%, rgba(140, 160, 130, 0.02) 100%) !important;
+	color: #4f6647 !important;
+	font-size: 14px;
+	font-weight: 650;
+	cursor: pointer;
+	box-shadow: none !important;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.agt-monthly-toggle-btn:hover {
+	background: rgba(140, 160, 130, 0.15) !important;
+	border-color: rgba(140, 160, 130, 0.65) !important;
+}
+
+.agt-monthly-drawer {
+	display: none;
+	flex-direction: column;
+	gap: 18px;
+}
+
+.agt-monthly-drawer.is-open {
+	display: flex;
+}
+
+/* Сетка кварталов Q1–Q4 */
+.agt-quarters-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 12px;
+}
+
+.agt-quarter-card {
+	background: transparent;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 14px;
+	padding: 12px 16px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+
+.agt-quarter-card.has-activity {
+	border-color: rgba(140, 160, 130, 0.45);
+	background: rgba(140, 160, 130, 0.04);
+}
+
+.agt-quarter-title {
+	font-size: 15px;
+	font-weight: 700;
+	color: #4f6647;
+}
+
+.agt-quarter-stats {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.agt-quarter-stats strong {
+	color: var(--text-normal);
+}
+
+/* Сетка 12 месяцев */
+.agt-months-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 14px;
+	align-items: stretch;
+}
+
+.agt-month-card {
+	background: transparent;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 14px;
+	padding: 14px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.agt-month-card.has-items {
+	border-color: rgba(140, 160, 130, 0.45);
+	background: rgba(140, 160, 130, 0.025);
+}
+
+.agt-month-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding-bottom: 8px;
+	border-bottom: 1px solid rgba(140, 160, 130, 0.2);
+}
+
+.agt-month-name {
+	font-size: 14px;
+	font-weight: 650;
+	color: var(--text-normal);
+}
+
+.agt-month-count {
+	font-size: 12px;
+	font-weight: 600;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgba(140, 160, 130, 0.16);
+	color: #4f6647;
+}
+
+.agt-month-empty {
+	font-size: 12.5px;
+	color: var(--text-muted);
+	font-style: italic;
+}
+
+.agt-month-items {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.agt-month-goal-badge {
+	font-size: 12px;
+	font-weight: 600;
+	padding: 5px 10px;
+	border-radius: 8px;
+	background: rgba(140, 160, 130, 0.18);
+	color: #445c3c;
+	line-height: 1.35;
+}
+
+.agt-month-task-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	font-size: 12.5px;
+	line-height: 1.35;
+}
+
+.agt-month-task-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	flex-shrink: 0;
+	margin-top: 5px;
+}
+
+.agt-month-task-dot.is-lead {
+	background: #d97757;
+}
+
+.agt-month-task-dot.is-supp {
+	background: #8ca082;
+}
+
+.agt-month-task-body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.agt-month-task-text {
+	color: var(--text-normal);
+	font-weight: 500;
+}
+
+.agt-month-task-goal {
+	font-size: 11.5px;
+	color: var(--text-muted);
+}
+
+.agt-undated-note {
+	font-size: 12.5px;
+	color: var(--text-muted);
+	padding: 10px 14px;
+	border-radius: 10px;
+	border: 1px dashed rgba(140, 160, 130, 0.4);
+	background: rgba(140, 160, 130, 0.03);
+}
+
+/* Единый шалфейный стиль модальных окон */
+.agt-modal-window {
+	width: min(560px, 92vw) !important;
+	border-radius: 18px !important;
+	border: 1px solid rgba(140, 160, 130, 0.4) !important;
+}
+
+.agt-modal-content {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 6px 4px;
+}
+
+.agt-modal-heading {
+	margin: 0 !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+	color: var(--text-normal);
+}
+
+.agt-form-group {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 100%;
+}
+
+.agt-form-label {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #556b4d;
+}
+
+.agt-form-input,
+.agt-form-select,
+.agt-form-textarea {
+	width: 100% !important;
+	box-sizing: border-box;
+	background: rgba(140, 160, 130, 0.04) !important;
+	border: 1px solid rgba(140, 160, 130, 0.35) !important;
+	border-radius: 10px !important;
+	padding: 8px 12px !important;
+	font-size: 13.5px !important;
+	color: var(--text-normal) !important;
+	font-family: var(--font-interface);
+	transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.agt-form-select {
+	height: 36px !important;
+	padding: 0 10px !important;
+	cursor: pointer;
+}
+
+.agt-form-textarea {
+	resize: vertical;
+	line-height: 1.45;
+}
+
+.agt-form-input:focus,
+.agt-form-select:focus,
+.agt-form-textarea:focus {
+	outline: none !important;
+	border-color: #8ca082 !important;
+	background: rgba(140, 160, 130, 0.08) !important;
+}
+
+.agt-form-grid-3 {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 10px;
+}
+
+.agt-form-section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding-top: 12px;
+	border-top: 1px solid rgba(140, 160, 130, 0.25);
+}
+
+.agt-form-section-title {
+	font-size: 14px;
+	font-weight: 650;
+	color: #4f6647;
+}
+
+.agt-modal-subtasks-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.agt-modal-subtask-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.agt-modal-cb {
+	width: 16px;
+	height: 16px;
+	accent-color: #8ca082;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.agt-modal-del-task-btn {
+	flex-shrink: 0;
+	width: 30px;
+	height: 30px;
+	border-radius: 8px;
+	border: 1px solid rgba(140, 160, 130, 0.3) !important;
+	background: transparent !important;
+	color: var(--text-muted) !important;
+	box-shadow: none !important;
+	cursor: pointer;
+	padding: 0;
+}
+
+.agt-modal-del-task-btn:hover {
+	color: #c9302c !important;
+	border-color: rgba(217, 83, 79, 0.4) !important;
+}
+
+.agt-modal-add-task-btn {
+	align-self: flex-start;
+	background: rgba(140, 160, 130, 0.12) !important;
+	border: 1px solid rgba(140, 160, 130, 0.38) !important;
+	border-radius: 999px;
+	padding: 5px 14px;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #4f6647 !important;
+	cursor: pointer;
+	box-shadow: none !important;
+}
+
+.agt-modal-add-task-btn:hover {
+	background: rgba(140, 160, 130, 0.22) !important;
+}
+
+.agt-modal-footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+	padding-top: 14px;
+	border-top: 1px solid rgba(140, 160, 130, 0.25);
+}
+
+.agt-modal-footer-right {
+	display: flex;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.agt-btn-primary {
+	background: #92a484 !important;
+	color: #ffffff !important;
+	border: none !important;
+	border-radius: 999px !important;
+	padding: 7px 18px !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	cursor: pointer;
+	box-shadow: none !important;
+}
+
+.agt-btn-primary:hover {
+	background: #819473 !important;
+}
+
+.agt-btn-secondary {
+	background: transparent !important;
+	border: 1px solid var(--background-modifier-border) !important;
+	color: var(--text-normal) !important;
+	border-radius: 999px !important;
+	padding: 7px 16px !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+	cursor: pointer;
+	box-shadow: none !important;
+}
+
+.agt-btn-danger {
+	background: rgba(217, 83, 79, 0.12) !important;
+	color: #c9302c !important;
+	border: 1px solid rgba(217, 83, 79, 0.3) !important;
+	border-radius: 999px !important;
+	padding: 7px 16px !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+	cursor: pointer;
+	box-shadow: none !important;
+}
+
+.agt-empty {
+	color: var(--text-muted);
+	text-align: center;
+	padding: 32px;
+}
+
+/* Адаптация под планшеты и мобильный экран */
+@media (max-width: 820px) {
+	.agt-months-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (max-width: 680px) {
+	.agt-root {
+		padding: 12px 10px 36px;
+	}
+
+	.agt-header-row {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 16px;
+	}
+
+	.agt-header-side:first-child {
+		display: none;
+	}
+
+	.agt-header-right {
+		width: 100%;
+		justify-content: center;
+	}
+
+	.agt-add-goal-btn {
+		width: 100%;
+		max-width: 260px;
+		text-align: center;
+	}
+
+	.agt-page-title {
+		font-size: 22px !important;
+	}
+
+	.agt-summary-card {
+		padding: 14px 16px;
+	}
+
+	.agt-summary-metrics {
+		grid-template-columns: 1fr;
+		gap: 12px;
+	}
+
+	.agt-controls-bar {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 10px;
+	}
+
+	.agt-segmented-filter {
+		width: 100%;
+		justify-content: space-between;
+	}
+
+	.agt-seg-btn {
+		flex: 1;
+		padding: 6px 8px;
+		font-size: 12.5px;
+		text-align: center;
+	}
+
+	.agt-sort-group {
+		justify-content: flex-end;
+	}
+
+	.agt-grid {
+		grid-template-columns: 1fr;
+		gap: 14px;
+	}
+
+	.agt-card {
+		padding: 16px;
+	}
+
+	.agt-quarters-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	.agt-months-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.agt-form-grid-3 {
+		grid-template-columns: 1fr;
+	}
+
+	.agt-modal-footer {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.agt-modal-footer-right {
+		margin-left: 0;
+		flex-direction: column;
+	}
+
+	.agt-modal-footer button {
+		width: 100%;
+	}
+}

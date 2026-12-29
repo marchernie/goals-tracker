@@ -1,0 +1,9 @@
+{
+	"id": "goals-tracker",
+	"name": "🏆 Goals Tracker",
+	"version": "1.0.0",
+	"minAppVersion": "1.4.0",
+	"description": "Визуальный дашборд годовых целей с аналитикой по месяцам и кварталам.",
+	"author": "marchernie",
+	"isDesktopOnly": false
+}
