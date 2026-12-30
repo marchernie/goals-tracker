@@ -1073,3 +1073,63 @@
 		font-size: 12.5px;
 	}
 }
+
+
+/* iOS Obsidian compatibility */
+
+.agt-root {
+    width: 100%;
+    max-width: 1000px;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 680px) {
+    .agt-root {
+        padding:
+            20px
+            max(12px, env(safe-area-inset-right))
+            calc(48px + env(safe-area-inset-bottom))
+            max(12px, env(safe-area-inset-left));
+    }
+
+    .agt-header-row {
+        min-width: 0;
+    }
+
+    .agt-page-title {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .agt-segmented-filter {
+        border-radius: 12px;
+    }
+
+    .agt-seg-btn {
+        min-width: 0;
+        white-space: normal;
+    }
+
+    .agt-card,
+    .agt-summary-card {
+        min-width: 0;
+    }
+
+    .agt-modal-window {
+        width: calc(100vw - 24px) !important;
+        max-width: calc(100vw - 24px) !important;
+        box-sizing: border-box;
+    }
+
+    .agt-modal-content {
+        max-height: 75dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .agt-modal-subtask-row .agt-form-input {
+        min-width: 0;
+    }
+}
+
