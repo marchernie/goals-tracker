@@ -1,9 +1,9 @@
 {
-  "id": "strategic-workbook-2027",
-  "name": "❄️ Strategic Session Workbook 2027",
-  "version": "2.3.0",
-  "minAppVersion": "1.5.0",
-  "description": "Интерактивная новогодняя рабочая тетрадь «Стратегическая сессия 2027»",
-  "author": "marchernie",
-  "isDesktopOnly": false
+	"id": "goals-tracker",
+	"name": "🏆 Goals Tracker",
+	"version": "1.0.2",
+	"minAppVersion": "1.4.0",
+	"description": "Плагин для Obsidian, превращающий заметку с целями в интерактивный дашборд поверх чистого Markdown: сводка года, фильтры, пакет акций, итоги и аналитика по месяцам.",
+	"author": "marchernie",
+	"isDesktopOnly": false
 }
